@@ -1,0 +1,472 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 9,
+  "summary": "Party management system with dashboard, KPI tracking, Excel import/export, visit logging with geolocation, interactive map visualization, and comprehensive party profiles with audit trails",
+  "architectural_notes": [
+    "Use debounced search (300ms) for real-time filtering without page reload",
+    "Implement soft delete pattern (is_deleted flag) to preserve financial audit trails",
+    "Party profile uses tabbed interface (Info, History) with sticky footer actions",
+    "Excel import requires preview/validation step before database commit",
+    "Visit form uses fuzzy search dropdown (react-select or Select2) for party selection",
+    "Geolocation captured with timestamp via navigator.geolocation API",
+    "Payment amount drives visit type validation logic (0 = required, >0 = auto-set)",
+    "Map view uses Leaflet with geocoding service for address-to-coordinate conversion",
+    "Mobile forms use inputmode='decimal' for numeric fields and sticky bottom buttons",
+    "Disable delete button when due amount > 0 with tooltip explanation"
+  ],
+  "known_issues": [],
+  "isFixRequest": false,
+  "existing_features": [
+    {
+      "id": "feature-build-dashboard-view-with-kpi-tiles-displaying-total-parties-total-due-amount-and-recently-added-counts-at-the-top-of-the-page",
+      "title": "Build dashboard view with KPI tiles displaying Total Parties, Total Due Amount, and Recently Added counts at the top of the page",
+      "reqIds": [
+        "REQ-7"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-global-search-bar-positioned-at-top-right-of-dashboard-that-filters-the-parties-table-with-debounced-search-300ms-delay-as-user-types",
+      "title": "Implement global search bar positioned at top right of dashboard that filters the parties table with debounced search (300ms delay) as user types",
+      "reqIds": [
+        "REQ-8"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-action-hub-with-primary-button-for-add-new-party-and-secondary-ghost-button-for-excel-import-positioned-prominently-on-dashboard",
+      "title": "Create action hub with primary button for 'Add New Party' and secondary ghost button for 'Excel Import', positioned prominently on dashboard",
+      "reqIds": [
+        "REQ-9"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-add-new-party-form-in-a-slide-over-drawer-or-modal-that-opens-when-clicking-the-primary-action-button-with-fields-for-name-contact-person-email-phone-address-due-amount-and-status",
+      "title": "Implement 'Add New Party' form in a slide-over drawer or modal that opens when clicking the primary action button, with fields for name, contact person, email, phone, address, due amount, and status",
+      "reqIds": [
+        "REQ-10"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-excel-import-workflow-with-four-steps-1-download-template-button-to-get-xlsx-template-2-file-upload-dropzone-3-preview-table-showing-parsed-data-with-error-highlighting-e-g-invalid-email-in-red-4-confirm-button-that-saves-validated-records-to-database",
+      "title": "Build Excel import workflow with four steps: (1) Download template button to get .xlsx template, (2) File upload dropzone, (3) Preview table showing parsed data with error highlighting (e.g., 'Invalid Email' in red), (4) Confirm button that saves validated records to database",
+      "reqIds": [
+        "REQ-11"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-party-profile-page-with-header-section-displaying-party-name-contact-person-and-status-badge-active-inactive-plus-prominent-money-card-showing-total-due-amount",
+      "title": "Create party profile page with header section displaying party name, contact person, and status badge (Active/Inactive), plus prominent 'Money Card' showing total due amount",
+      "reqIds": [
+        "REQ-12"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-tabbed-interface-on-party-profile-with-info-tab-showing-address-phone-email-etc-and-history-tab-showing-audit-trail-of-changes-and-transactions",
+      "title": "Implement tabbed interface on party profile with 'Info' tab (showing address, phone, email, etc.) and 'History' tab (showing audit trail of changes and transactions)",
+      "reqIds": [
+        "REQ-13"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-sticky-footer-to-party-profile-with-edit-and-delete-buttons-that-remain-visible-while-scrolling",
+      "title": "Add sticky footer to party profile with Edit and Delete buttons that remain visible while scrolling",
+      "reqIds": [
+        "REQ-14"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-safe-deletion-logic-disable-delete-button-and-show-tooltip-cannot-delete-party-with-outstanding-balance-when-due-amount-0-when-enabled-show-confirmation-dialog-before-soft-delete",
+      "title": "Implement safe deletion logic: disable Delete button and show tooltip 'Cannot delete party with outstanding balance' when due amount > 0; when enabled, show confirmation dialog before soft delete",
+      "reqIds": [
+        "REQ-15"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-make-phone-numbers-and-email-addresses-clickable-links-using-tel-and-mailto-protocols-throughout-the-application-dashboard-table-party-profile-map-popups",
+      "title": "Make phone numbers and email addresses clickable links using tel: and mailto: protocols throughout the application (dashboard table, party profile, map popups)",
+      "reqIds": [
+        "REQ-16"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-add-visit-form-with-fuzzy-searchable-dropdown-for-party-selection-payment-amount-field-with-numeric-keyboard-inputmode-decimal-visit-type-dropdown-geolocation-capture-with-timestamp-with-manual-entry-fallback-and-notes-field",
+      "title": "Build 'Add Visit' form with fuzzy searchable dropdown for party selection, payment amount field with numeric keyboard (inputmode='decimal'), visit type dropdown, geolocation capture with timestamp (with manual entry fallback), and notes field",
+      "reqIds": [
+        "REQ-17"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-visit-form-validation-logic-if-payment-amount-is-0-make-visit-type-field-required-if-payment-amount-0-automatically-default-visit-type-to-collection-shop-visit",
+      "title": "Implement visit form validation logic: if payment amount is 0, make visit type field required; if payment amount > 0, automatically default visit type to 'Collection/Shop Visit'",
+      "reqIds": [
+        "REQ-18"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-optimize-visit-form-for-mobile-with-sticky-action-buttons-cancel-and-add-visit-fixed-at-bottom-of-screen-so-users-don-t-need-to-scroll-to-save",
+      "title": "Optimize visit form for mobile with sticky action buttons (Cancel and Add Visit) fixed at bottom of screen so users don't need to scroll to save",
+      "reqIds": [
+        "REQ-19"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-create-upcoming-visits-widget-on-dashboard-showing-parties-with-scheduled-next-visit-dates-with-empty-state-message-great-job-all-caught-up-when-no-visits-scheduled-and-highlight-overdue-visits-past-nextvisitdate-in-soft-red",
+      "title": "Create 'Upcoming Visits' widget on dashboard showing parties with scheduled next visit dates, with empty state message 'Great job! All caught up' when no visits scheduled, and highlight overdue visits (past nextVisitDate) in soft red",
+      "reqIds": [
+        "REQ-20"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-build-interactive-map-view-at-map-route-displaying-all-parties-with-valid-addresses-as-marker-pins-with-zoom-and-pan-controls",
+      "title": "Build interactive map view at /map route displaying all parties with valid addresses as marker pins, with zoom and pan controls",
+      "reqIds": [
+        "REQ-21"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-map-marker-popups-that-display-on-click-showing-party-name-contact-person-email-phone-address-and-view-details-link-to-party-profile-page",
+      "title": "Implement map marker popups that display on click, showing party name, contact person, email, phone, address, and 'View Details' link to party profile page",
+      "reqIds": [
+        "REQ-22"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-integrate-map-library-leaflet-or-similar-and-implement-geocoding-for-converting-party-addresses-to-latitude-longitude-coordinates-for-marker-placement",
+      "title": "Integrate map library (Leaflet or similar) and implement geocoding for converting party addresses to latitude/longitude coordinates for marker placement",
+      "reqIds": [
+        "REQ-23"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-navigation-with-map-link-in-main-navigation-that-routes-to-the-map-view",
+      "title": "Implement navigation with 'Map' link in main navigation that routes to the map view",
+      "reqIds": [
+        "REQ-24"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-apply-a-creative-cohesive-visual-theme-to-the-application-with-a-distinct-design-style-avoiding-blue-and-purple-unless-specified-including-consistent-color-palette-typography-spacing-and-component-styling-throughout-dashboard-forms-profiles-and-map-interfaces",
+      "title": "Apply a creative, cohesive visual theme to the application with a distinct design style (avoiding blue and purple unless specified), including consistent color palette, typography, spacing, and component styling throughout dashboard, forms, profiles, and map interfaces",
+      "reqIds": [
+        "REQ-25"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-when-payment-amount-is-0-in-the-add-visit-form-restrict-visit-type-dropdown-options-to-only-by-phone-and-in-shop",
+      "title": "When payment amount is 0 in the Add Visit form, restrict visit type dropdown options to only 'By Phone' and 'In Shop'",
+      "reqIds": [
+        "REQ-26"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-next-visit-date-picker-field-to-the-add-visit-form-that-appears-when-payment-amount-is-0",
+      "title": "Add a next visit date picker field to the Add Visit form that appears when payment amount is 0",
+      "reqIds": [
+        "REQ-27"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-display-scheduled-visits-in-the-upcoming-visits-widget-on-dashboard-showing-party-name-next-visit-date-and-a-clickable-phone-call-icon",
+      "title": "Display scheduled visits in the Upcoming Visits widget on dashboard showing party name, next visit date, and a clickable phone call icon",
+      "reqIds": [
+        "REQ-30"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-pan-input-field-to-the-addpartydrawer-component-with-label-pan-as-an-optional-text-field",
+      "title": "Add PAN input field to the AddPartyDrawer component with label 'PAN' as an optional text field",
+      "reqIds": [
+        "REQ-34"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-pan-input-field-to-the-editpartydrawer-component-pre-populated-with-existing-pan-value-if-available",
+      "title": "Add PAN input field to the EditPartyDrawer component, pre-populated with existing PAN value if available",
+      "reqIds": [
+        "REQ-35"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-display-pan-field-in-the-partytabs-info-tab-showing-the-pan-value-with-label-pan-if-the-party-has-a-pan-number",
+      "title": "Display PAN field in the PartyTabs Info tab showing the PAN value with label 'PAN' if the party has a PAN number",
+      "reqIds": [
+        "REQ-36"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-replace-the-excelimportdialog-placeholder-component-with-a-functional-multi-step-import-workflow-that-includes-1-file-upload-dropzone-accepting-xlsx-and-csv-files-2-file-parsing-to-extract-party-data-3-preview-table-showing-parsed-records-with-validation-error-highlighting-and-4-confirm-button-to-save-validated-records-to-the-backend",
+      "title": "Replace the ExcelImportDialog placeholder component with a functional multi-step import workflow that includes: (1) file upload dropzone accepting .xlsx and .csv files, (2) file parsing to extract party data, (3) preview table showing parsed records with validation error highlighting, and (4) confirm button to save validated records to the backend",
+      "reqIds": [
+        "REQ-37"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-implement-file-parsing-logic-to-handle-both-xlsx-and-csv-formats-extracting-party-data-into-a-consistent-format-with-columns-name-contact-person-email-phone-address-due-amount-status-and-pan",
+      "title": "Implement file parsing logic to handle both .xlsx and .csv formats, extracting party data into a consistent format with columns: Name, Contact Person, Email, Phone, Address, Due Amount, Status, and PAN",
+      "reqIds": [
+        "REQ-38"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-apply-the-existing-validation-rules-from-frontend-src-utils-excelvalidation-ts-to-each-parsed-row-in-the-preview-table-displaying-specific-error-messages-for-each-validation-failure-e-g-required-field-invalid-email-format-invalid-due-amount-invalid-status-value",
+      "title": "Apply the existing validation rules from frontend/src/utils/excelValidation.ts to each parsed row in the preview table, displaying specific error messages for each validation failure (e.g., 'Required field', 'Invalid email format', 'Invalid due amount', 'Invalid status value')",
+      "reqIds": [
+        "REQ-39"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-add-a-batch-import-endpoint-or-reuse-existing-createparty-calls-to-save-multiple-validated-party-records-to-the-backend-in-sequence-with-loading-state-and-success-error-feedback",
+      "title": "Add a batch import endpoint or reuse existing createParty calls to save multiple validated party records to the backend in sequence, with loading state and success/error feedback",
+      "reqIds": [
+        "REQ-40"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Dashboard with KPI tiles (Total Parties, Total Due Amount, Recently Added)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Global search bar with real-time table filtering (debounced 300ms)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "Action hub with primary 'Add New Party' and secondary 'Excel Import' buttons",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Individual party creation via slide-over drawer/modal",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-5",
+      "summary": "Excel import workflow: download template, upload, preview with error highlighting, confirm",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "Party profile dashboard with header (name, contact, status badge), money card, and tabs (Info, History)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "Sticky footer on party profile with Edit and Delete buttons",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-8",
+      "summary": "Safe deletion: disable delete if due amount > 0, implement soft delete (is_deleted flag)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Clickable phone (tel:) and email (mailto:) links for 1-click communication",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-10",
+      "summary": "Add visit form with searchable dropdown (fuzzy search) for party selection",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-11",
+      "summary": "Geolocation capture with timestamp; manual entry fallback if permission denied",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-12",
+      "summary": "Payment amount validation: if 0, require visit type; if > 0, default to 'Collection/Shop Visit'",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-13",
+      "summary": "Mobile-optimized visit form: numeric keypad for payment, sticky action buttons",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-14",
+      "summary": "Upcoming visits widget with empty state message and overdue highlighting (soft red)",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-15",
+      "summary": "Interactive map view displaying all parties with valid addresses as marker pins",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-16",
+      "summary": "Map markers with popups showing party details and 'View Details' link",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-17",
+      "summary": "Create backend data model for Party entities with fields: name, contactPerson, email, phone, address, dueAmount, status (Active/Inactive), isDeleted (boolean for soft delete), and createdAt timestamp",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-18",
+      "summary": "Create backend data model for Visit entities with fields: partyId, visitDate, paymentAmount, visitType, location (latitude, longitude), locationTimestamp, and notes",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-19",
+      "summary": "Implement backend CRUD operations for parties: createParty, getParty, getAllParties (excluding soft-deleted), updateParty (with email uniqueness validation), and softDeleteParty (sets isDeleted to true only if dueAmount is 0)",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-20",
+      "summary": "Implement backend operations for visits: createVisit, getVisitsByParty, updateParty's nextVisitDate field after visit creation",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-21",
+      "summary": "Implement backend query to calculate dashboard KPIs: total count of active parties (where isDeleted is false), sum of dueAmount across all active parties, and count of recently added parties (created in last 7 days)",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-22",
+      "summary": "Implement backend query for upcoming visits: fetch all parties with nextVisitDate set, ordered by date, marking visits as overdue if nextVisitDate is in the past",
+      "reqIds": [
+        "REQ-6"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-23",
+      "summary": "When payment amount is 0, restrict visit type options to only 'By Phone' or 'In Shop'",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-24",
+      "summary": "Add next visit date picker field to visit form when payment amount is 0",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-25",
+      "summary": "Show scheduled visits on dashboard with party name, next visit date, and clickable phone call icon",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-28",
+      "summary": "Update backend Visit model to store nextVisitDate field when provided during visit creation",
+      "reqIds": [
+        "REQ-28"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-29",
+      "summary": "Update backend to set party's nextVisitDate field when a visit with nextVisitDate is created",
+      "reqIds": [
+        "REQ-29"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-30",
+      "summary": "Add PAN field to party details",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-31",
+      "summary": "Add 'pan' field to the Party type in backend/main.mo as an optional Text field",
+      "reqIds": [
+        "REQ-31"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-32",
+      "summary": "Update createParty function in backend/main.mo to accept and store the PAN field",
+      "reqIds": [
+        "REQ-32"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-33",
+      "summary": "Update updateParty function in backend/main.mo to allow updating the PAN field",
+      "reqIds": [
+        "REQ-33"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-34",
+      "summary": "Build bulk import workflow with file upload dropzone for CSV/Excel files",
+      "reqIds": [],
+      "status": "pending"
+    }
+  ],
+  "projectName": "Party Management Hub",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

@@ -1,0 +1,93 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --radius: 0.5rem;
+        
+        /* Warm earth-tone palette */
+        --background: 0.98 0.01 60;
+        --foreground: 0.25 0.02 40;
+        
+        --card: 1 0 0;
+        --card-foreground: 0.25 0.02 40;
+        
+        --popover: 1 0 0;
+        --popover-foreground: 0.25 0.02 40;
+        
+        --primary: 0.55 0.15 35;
+        --primary-foreground: 0.98 0.01 60;
+        
+        --secondary: 0.92 0.03 55;
+        --secondary-foreground: 0.35 0.03 35;
+        
+        --muted: 0.95 0.02 55;
+        --muted-foreground: 0.50 0.02 40;
+        
+        --accent: 0.88 0.08 45;
+        --accent-foreground: 0.30 0.03 35;
+        
+        --destructive: 0.55 0.20 25;
+        --destructive-foreground: 0.98 0.01 60;
+        
+        --border: 0.90 0.02 55;
+        --input: 0.90 0.02 55;
+        --ring: 0.55 0.15 35;
+        
+        --chart-1: 0.60 0.18 30;
+        --chart-2: 0.65 0.12 50;
+        --chart-3: 0.70 0.15 70;
+        --chart-4: 0.58 0.20 20;
+        --chart-5: 0.75 0.10 85;
+    }
+
+    .dark {
+        --background: 0.20 0.02 40;
+        --foreground: 0.95 0.01 60;
+        
+        --card: 0.25 0.02 40;
+        --card-foreground: 0.95 0.01 60;
+        
+        --popover: 0.22 0.02 40;
+        --popover-foreground: 0.95 0.01 60;
+        
+        --primary: 0.70 0.12 50;
+        --primary-foreground: 0.20 0.02 40;
+        
+        --secondary: 0.30 0.03 35;
+        --secondary-foreground: 0.90 0.02 55;
+        
+        --muted: 0.30 0.03 35;
+        --muted-foreground: 0.65 0.02 50;
+        
+        --accent: 0.45 0.08 45;
+        --accent-foreground: 0.95 0.01 60;
+        
+        --destructive: 0.50 0.22 20;
+        --destructive-foreground: 0.95 0.01 60;
+        
+        --border: 0.30 0.03 35;
+        --input: 0.30 0.03 35;
+        --ring: 0.65 0.12 50;
+        
+        --chart-1: 0.65 0.18 30;
+        --chart-2: 0.70 0.12 50;
+        --chart-3: 0.75 0.15 70;
+        --chart-4: 0.63 0.20 20;
+        --chart-5: 0.80 0.10 85;
+    }
+
+    * {
+        @apply border-border;
+    }
+    
+    body {
+        @apply bg-background text-foreground;
+        font-feature-settings: "rlig" 1, "calt" 1;
+    }
+    
+    h1, h2, h3, h4, h5, h6 {
+        @apply font-bold;
+    }
+}

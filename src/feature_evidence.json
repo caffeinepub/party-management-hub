@@ -1,0 +1,78 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-replace-the-excelimportdialog-placeholder-component-with-a-functional-multi-step-import-workflow-that-includes-1-file-upload-dropzone-accepting-xlsx-and-csv-files-2-file-parsing-to-extract-party-data-3-preview-table-showing-parsed-records-with-validation-error-highlighting-and-4-confirm-button-to-save-validated-records-to-the-backend",
+      "featureTitle": "Replace the ExcelImportDialog placeholder component with a functional multi-step import workflow that includes: (1) file upload dropzone accepting .xlsx and .csv files, (2) file parsing to extract party data, (3) preview table showing parsed records with validation error highlighting, and (4) confirm button to save validated records to the backend",
+      "files": [
+        "frontend/src/components/party/ExcelImportDialog.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-37"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-implement-file-parsing-logic-to-handle-both-xlsx-and-csv-formats-extracting-party-data-into-a-consistent-format-with-columns-name-contact-person-email-phone-address-due-amount-status-and-pan",
+      "featureTitle": "Implement file parsing logic to handle both .xlsx and .csv formats, extracting party data into a consistent format with columns: Name, Contact Person, Email, Phone, Address, Due Amount, Status, and PAN",
+      "files": [
+        "frontend/src/utils/excelParser.ts"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-38"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-apply-the-existing-validation-rules-from-frontend-src-utils-excelvalidation-ts-to-each-parsed-row-in-the-preview-table-displaying-specific-error-messages-for-each-validation-failure-e-g-required-field-invalid-email-format-invalid-due-amount-invalid-status-value",
+      "featureTitle": "Apply the existing validation rules from frontend/src/utils/excelValidation.ts to each parsed row in the preview table, displaying specific error messages for each validation failure (e.g., 'Required field', 'Invalid email format', 'Invalid due amount', 'Invalid status value')",
+      "files": [
+        "frontend/src/components/party/ExcelImportDialog.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-39"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-add-a-batch-import-endpoint-or-reuse-existing-createparty-calls-to-save-multiple-validated-party-records-to-the-backend-in-sequence-with-loading-state-and-success-error-feedback",
+      "featureTitle": "Add a batch import endpoint or reuse existing createParty calls to save multiple validated party records to the backend in sequence, with loading state and success/error feedback",
+      "files": [
+        "frontend/src/components/party/ExcelImportDialog.tsx",
+        "frontend/src/hooks/useQueries.ts"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-40"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

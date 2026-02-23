@@ -1,0 +1,87 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Implement functional bulk import with file upload and data validation",
+  "requirements": [
+    {
+      "id": "REQ-37",
+      "summary": "Replace ExcelImportDialog placeholder with functional multi-step import workflow including file upload, parsing, preview with validation, and confirm to save",
+      "acceptanceCriteria": [
+        "ExcelImportDialog displays a file upload dropzone that accepts .xlsx and .csv files",
+        "After file selection, the dialog parses the file and displays a preview table showing all rows with columns for Name, Contact Person, Email, Phone, Address, Due Amount, Status, and PAN",
+        "Each row in the preview table shows validation errors inline (e.g., 'Invalid Email' in red text next to invalid email fields)",
+        "Rows with validation errors are visually distinguished (e.g., red border or background tint)",
+        "The Confirm/Import button is enabled only when all rows pass validation",
+        "Clicking Confirm saves all valid records to the backend via the createParty mutation",
+        "After successful import, the dialog closes and the parties table refreshes to show newly imported records"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/party/ExcelImportDialog.tsx",
+          "operation": "modify",
+          "description": "Transform the placeholder dialog into a functional multi-step import workflow. Add state management for upload status, parsed data, and validation results. Implement file input accepting .xlsx and .csv files. Create a preview table component that displays parsed rows with columns for Name, Contact Person, Email, Phone, Address, Due Amount, Status, and PAN. Show inline validation errors next to invalid fields with red text styling. Apply visual distinction (red border or background tint) to rows with validation errors. Enable the Confirm button only when all rows pass validation. Wire the Confirm button to trigger sequential createParty calls for each valid row. Add loading state during import and success/error toast feedback. Close dialog and invalidate parties query after successful import."
+        }
+      ]
+    },
+    {
+      "id": "REQ-38",
+      "summary": "Implement file parsing logic to handle both .xlsx and .csv formats, extracting party data into consistent format",
+      "acceptanceCriteria": [
+        "The parser correctly reads .xlsx files and extracts data from the first sheet",
+        "The parser correctly reads .csv files with comma delimiters",
+        "Parsed data is normalized into an array of objects with keys matching the expected party fields (name, contactPerson, email, phone, address, dueAmount, status, pan)",
+        "Empty or missing PAN values are handled gracefully as optional fields",
+        "Parser handles common edge cases like empty rows, extra whitespace, and missing optional fields"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/utils/excelParser.ts",
+          "operation": "create",
+          "description": "Create a utility module that exports a parseFile function accepting a File object. Use xlsx library (or similar) to read .xlsx files and extract data from the first sheet. Implement CSV parsing with comma delimiter support. Normalize parsed data into an array of objects with keys: name, contactPerson, email, phone, address, dueAmount, status, pan. Handle empty or missing PAN values as optional fields (null or undefined). Implement edge case handling for empty rows, extra whitespace trimming, and missing optional fields. Return the normalized array of party data objects."
+        }
+      ]
+    },
+    {
+      "id": "REQ-39",
+      "summary": "Apply existing validation rules from excelValidation.ts to each parsed row in preview table, displaying specific error messages for validation failures",
+      "acceptanceCriteria": [
+        "Each row is validated using the validatePartyRow function from excelValidation.ts",
+        "Validation errors are displayed next to the relevant field in the preview table",
+        "Error messages match the validation logic: 'Name is required', 'Contact Person is required', 'Email is required', 'Invalid email format', 'Phone is required', 'Invalid due amount', 'Invalid status (must be Active or Inactive)'",
+        "Rows with any validation errors are visually highlighted in the preview table",
+        "Valid rows display no error messages and have normal styling"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/party/ExcelImportDialog.tsx",
+          "operation": "modify",
+          "description": "Import and use the validatePartyRow function from excelValidation.ts to validate each parsed row. Store validation results in component state alongside parsed data. In the preview table, display validation error messages next to the relevant field (e.g., 'Name is required', 'Contact Person is required', 'Email is required', 'Invalid email format', 'Phone is required', 'Invalid due amount', 'Invalid status (must be Active or Inactive)'). Apply visual highlighting (red border or background tint) to rows with validation errors. Render valid rows with normal styling and no error messages. Calculate overall validation status to control Confirm button enablement."
+        }
+      ]
+    },
+    {
+      "id": "REQ-40",
+      "summary": "Add batch import capability using sequential createParty calls to save multiple validated records with loading state and feedback",
+      "acceptanceCriteria": [
+        "Clicking the Confirm button triggers sequential createParty mutations for each valid row",
+        "A loading indicator shows progress during the import process",
+        "If all imports succeed, a success toast message displays (e.g., 'Successfully imported X parties')",
+        "If any import fails, an error toast displays with details about which records failed",
+        "After import completes, the parties query is invalidated to refresh the dashboard table",
+        "The dialog closes automatically after successful import"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/party/ExcelImportDialog.tsx",
+          "operation": "modify",
+          "description": "Implement the Confirm button handler to iterate through all valid parsed rows and call the createParty mutation sequentially for each row. Show a loading indicator with progress feedback during the import process. Track success and failure counts. Display a success toast (e.g., 'Successfully imported X parties') if all imports succeed. Display an error toast with details about failed records if any import fails. Invalidate the parties query using queryClient.invalidateQueries after import completes to refresh the dashboard table. Close the dialog automatically after successful import. Handle errors gracefully and maintain UI responsiveness."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Ensure the createParty mutation is properly exported and accessible for use in sequential batch import operations. Verify mutation configuration supports sequential calls without race conditions. No changes needed if already correctly configured."
+        }
+      ]
+    }
+  ]
+}

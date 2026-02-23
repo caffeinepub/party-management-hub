@@ -1,0 +1,108 @@
+{
+  "kind": "build_request",
+  "title": "Implement functional bulk import with file upload and data validation",
+  "projectName": "Party Management Hub",
+  "priority": "normal",
+  "requirements": [
+    {
+      "id": "REQ-37",
+      "text": "Replace the ExcelImportDialog placeholder component with a functional multi-step import workflow that includes: (1) file upload dropzone accepting .xlsx and .csv files, (2) file parsing to extract party data, (3) preview table showing parsed records with validation error highlighting, and (4) confirm button to save validated records to the backend",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-current"
+        ],
+        "quotes": [
+          "Bulk import functionality need for file upload"
+        ]
+      },
+      "acceptanceCriteria": [
+        "ExcelImportDialog displays a file upload dropzone that accepts .xlsx and .csv files",
+        "After file selection, the dialog parses the file and displays a preview table showing all rows with columns for Name, Contact Person, Email, Phone, Address, Due Amount, Status, and PAN",
+        "Each row in the preview table shows validation errors inline (e.g., 'Invalid Email' in red text next to invalid email fields)",
+        "Rows with validation errors are visually distinguished (e.g., red border or background tint)",
+        "The Confirm/Import button is enabled only when all rows pass validation",
+        "Clicking Confirm saves all valid records to the backend via the createParty mutation",
+        "After successful import, the dialog closes and the parties table refreshes to show newly imported records"
+      ]
+    },
+    {
+      "id": "REQ-38",
+      "text": "Implement file parsing logic to handle both .xlsx and .csv formats, extracting party data into a consistent format with columns: Name, Contact Person, Email, Phone, Address, Due Amount, Status, and PAN",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-current"
+        ],
+        "quotes": [
+          "Bulk import functionality need for file upload"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The parser correctly reads .xlsx files and extracts data from the first sheet",
+        "The parser correctly reads .csv files with comma delimiters",
+        "Parsed data is normalized into an array of objects with keys matching the expected party fields (name, contactPerson, email, phone, address, dueAmount, status, pan)",
+        "Empty or missing PAN values are handled gracefully as optional fields",
+        "Parser handles common edge cases like empty rows, extra whitespace, and missing optional fields"
+      ]
+    },
+    {
+      "id": "REQ-39",
+      "text": "Apply the existing validation rules from frontend/src/utils/excelValidation.ts to each parsed row in the preview table, displaying specific error messages for each validation failure (e.g., 'Required field', 'Invalid email format', 'Invalid due amount', 'Invalid status value')",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-current"
+        ],
+        "quotes": [
+          "Bulk import functionality need for file upload"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Each row is validated using the validatePartyRow function from excelValidation.ts",
+        "Validation errors are displayed next to the relevant field in the preview table",
+        "Error messages match the validation logic: 'Name is required', 'Contact Person is required', 'Email is required', 'Invalid email format', 'Phone is required', 'Invalid due amount', 'Invalid status (must be Active or Inactive)'",
+        "Rows with any validation errors are visually highlighted in the preview table",
+        "Valid rows display no error messages and have normal styling"
+      ]
+    },
+    {
+      "id": "REQ-40",
+      "text": "Add a batch import endpoint or reuse existing createParty calls to save multiple validated party records to the backend in sequence, with loading state and success/error feedback",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-current"
+        ],
+        "quotes": [
+          "Bulk import functionality need for file upload"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Clicking the Confirm button triggers sequential createParty mutations for each valid row",
+        "A loading indicator shows progress during the import process",
+        "If all imports succeed, a success toast message displays (e.g., 'Successfully imported X parties')",
+        "If any import fails, an error toast displays with details about which records failed",
+        "After import completes, the parties query is invalidated to refresh the dashboard table",
+        "The dialog closes automatically after successful import"
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not modify the existing excelValidation.ts file; reuse its validation logic",
+    "Maintain the existing Party data model structure in backend/main.mo",
+    "Keep the ActionHub button and dialog trigger mechanism unchanged",
+    "Preserve the existing CSV template download functionality in ExcelImportDialog"
+  ],
+  "nonGoals": [
+    "Creating a dedicated batch import backend method (sequential individual creates are acceptable)",
+    "Implementing drag-and-drop file upload (standard file input is sufficient)",
+    "Adding undo functionality for completed imports",
+    "Implementing partial imports (all-or-nothing approach is acceptable)",
+    "Adding duplicate detection or merge logic for existing parties"
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

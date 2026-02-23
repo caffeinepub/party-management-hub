@@ -1,0 +1,79 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-23T11:22:56.286Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 4,
+    "implemented": 4,
+    "items": [
+      {
+        "id": "REQ-37",
+        "summary": "Replace the ExcelImportDialog placeholder component with a functional multi-step import workflow that includes: (1) file upload dropzone accepting .xlsx and .csv files, (2) file parsing to extract party data, (3) preview table showing parsed records with validation error highlighting, and (4) confirm button to save validated records to the backend",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/party/ExcelImportDialog.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/party/ExcelImportDialog.tsx"
+        ]
+      },
+      {
+        "id": "REQ-38",
+        "summary": "Implement file parsing logic to handle both .xlsx and .csv formats, extracting party data into a consistent format with columns: Name, Contact Person, Email, Phone, Address, Due Amount, Status, and PAN",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/utils/excelParser.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/utils/excelParser.ts"
+        ]
+      },
+      {
+        "id": "REQ-39",
+        "summary": "Apply the existing validation rules from frontend/src/utils/excelValidation.ts to each parsed row in the preview table, displaying specific error messages for each validation failure (e.g., 'Required field', 'Invalid email format', 'Invalid due amount', 'Invalid status value')",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/party/ExcelImportDialog.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/party/ExcelImportDialog.tsx"
+        ]
+      },
+      {
+        "id": "REQ-40",
+        "summary": "Add a batch import endpoint or reuse existing createParty calls to save multiple validated party records to the backend in sequence, with loading state and success/error feedback",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/party/ExcelImportDialog.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/party/ExcelImportDialog.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/main.mo",
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/components/party/ExcelImportDialog.tsx",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/utils/excelParser.ts",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

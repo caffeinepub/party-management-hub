@@ -1,0 +1,214 @@
+import { useForm } from 'react-hook-form';
+import { useUpdateParty } from '../../hooks/useQueries';
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { toast } from 'sonner';
+import { Loader2 } from 'lucide-react';
+import { PartyStatus, type Party } from '../../backend';
+import { useEffect } from 'react';
+
+interface EditPartyDrawerProps {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  party: Party;
+}
+
+interface FormData {
+  name: string;
+  contactPerson: string;
+  email: string;
+  phone: string;
+  address: string;
+  dueAmount: string;
+  status: PartyStatus;
+  pan: string;
+}
+
+export default function EditPartyDrawer({ open, onOpenChange, party }: EditPartyDrawerProps) {
+  const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<FormData>();
+  const updateMutation = useUpdateParty();
+  const status = watch('status');
+
+  useEffect(() => {
+    if (party) {
+      reset({
+        name: party.name,
+        contactPerson: party.contactPerson,
+        email: party.email,
+        phone: party.phone,
+        address: party.address,
+        dueAmount: party.dueAmount.toString(),
+        status: party.status,
+        pan: party.pan || '',
+      });
+    }
+  }, [party, reset]);
+
+  const onSubmit = async (data: FormData) => {
+    try {
+      await updateMutation.mutateAsync({
+        partyId: party.id,
+        name: data.name,
+        contactPerson: data.contactPerson,
+        email: data.email,
+        phone: data.phone,
+        address: data.address,
+        dueAmount: parseFloat(data.dueAmount) || 0,
+        status: data.status,
+        pan: data.pan.trim() || undefined,
+      });
+      toast.success('Party updated successfully');
+      onOpenChange(false);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Failed to update party');
+    }
+  };
+
+  return (
+    <Sheet open={open} onOpenChange={onOpenChange}>
+      <SheetContent className="overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle>Edit Party</SheetTitle>
+          <SheetDescription>
+            Update party information and financial details
+          </SheetDescription>
+        </SheetHeader>
+
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6 mt-6">
+          <div className="space-y-2">
+            <Label htmlFor="name">Party Name *</Label>
+            <Input
+              id="name"
+              {...register('name', { required: 'Name is required' })}
+              placeholder="ABC Corporation"
+            />
+            {errors.name && (
+              <p className="text-sm text-destructive">{errors.name.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="contactPerson">Contact Person *</Label>
+            <Input
+              id="contactPerson"
+              {...register('contactPerson', { required: 'Contact person is required' })}
+              placeholder="John Doe"
+            />
+            {errors.contactPerson && (
+              <p className="text-sm text-destructive">{errors.contactPerson.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="email">Email *</Label>
+            <Input
+              id="email"
+              type="email"
+              {...register('email', {
+                required: 'Email is required',
+                pattern: {
+                  value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                  message: 'Invalid email address',
+                },
+              })}
+              placeholder="john@example.com"
+            />
+            {errors.email && (
+              <p className="text-sm text-destructive">{errors.email.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="phone">Phone *</Label>
+            <Input
+              id="phone"
+              type="tel"
+              {...register('phone', { required: 'Phone is required' })}
+              placeholder="+1 (555) 123-4567"
+            />
+            {errors.phone && (
+              <p className="text-sm text-destructive">{errors.phone.message}</p>
+            )}
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="address">Address</Label>
+            <Input
+              id="address"
+              {...register('address')}
+              placeholder="123 Main St, City, State 12345"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="pan">PAN</Label>
+            <Input
+              id="pan"
+              {...register('pan')}
+              placeholder="ABCDE1234F"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="dueAmount">Due Amount</Label>
+            <Input
+              id="dueAmount"
+              type="number"
+              step="0.01"
+              {...register('dueAmount')}
+              placeholder="0.00"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <Label htmlFor="status">Status</Label>
+            <Select
+              value={status}
+              onValueChange={(value) => setValue('status', value as PartyStatus)}
+            >
+              <SelectTrigger id="status">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value={PartyStatus.Active}>Active</SelectItem>
+                <SelectItem value={PartyStatus.Inactive}>Inactive</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+
+          <div className="flex gap-3 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => onOpenChange(false)}
+              className="flex-1"
+            >
+              Cancel
+            </Button>
+            <Button type="submit" disabled={updateMutation.isPending} className="flex-1">
+              {updateMutation.isPending && (
+                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+              )}
+              Save Changes
+            </Button>
+          </div>
+        </form>
+      </SheetContent>
+    </Sheet>
+  );
+}
