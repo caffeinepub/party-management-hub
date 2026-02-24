@@ -1,16 +1,24 @@
+import { lazy, Suspense } from 'react';
 import { createRouter, RouterProvider, createRoute, createRootRoute, Outlet } from '@tanstack/react-router';
 import { ThemeProvider } from 'next-themes';
 import { Toaster } from '@/components/ui/sonner';
 import Layout from './components/layout/Layout';
-import Dashboard from './pages/Dashboard';
-import PartyProfile from './pages/PartyProfile';
-import AddVisit from './pages/AddVisit';
-import MapView from './pages/MapView';
+import RouteLoadingFallback from './components/common/RouteLoadingFallback';
+
+// Lazy load all route components for code splitting
+const Dashboard = lazy(() => import('./pages/Dashboard'));
+const PartyProfile = lazy(() => import('./pages/PartyProfile'));
+const AddVisit = lazy(() => import('./pages/AddVisit'));
+const MapView = lazy(() => import('./pages/MapView'));
+const Settings = lazy(() => import('./pages/Settings'));
+const PartiesList = lazy(() => import('./pages/PartiesList'));
 
 const rootRoute = createRootRoute({
   component: () => (
     <Layout>
-      <Outlet />
+      <Suspense fallback={<RouteLoadingFallback />}>
+        <Outlet />
+      </Suspense>
     </Layout>
   ),
 });
@@ -27,6 +35,12 @@ const partyRoute = createRoute({
   component: PartyProfile,
 });
 
+const partiesListRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/parties',
+  component: PartiesList,
+});
+
 const addVisitRoute = createRoute({
   getParentRoute: () => rootRoute,
   path: '/add-visit',
@@ -39,7 +53,13 @@ const mapRoute = createRoute({
   component: MapView,
 });
 
-const routeTree = rootRoute.addChildren([indexRoute, partyRoute, addVisitRoute, mapRoute]);
+const settingsRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: '/settings',
+  component: Settings,
+});
+
+const routeTree = rootRoute.addChildren([indexRoute, partyRoute, partiesListRoute, addVisitRoute, mapRoute, settingsRoute]);
 
 const router = createRouter({ routeTree });
 

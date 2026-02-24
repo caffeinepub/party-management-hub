@@ -1,3 +1,4 @@
+import { useCallback, useMemo, memo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate } from '@tanstack/react-router';
 import { useGetAllParties, useCreateVisit } from '../../hooks/useQueries';
@@ -15,14 +16,13 @@ import {
 } from '@/components/ui/select';
 import { Card, CardContent } from '@/components/ui/card';
 import { toast } from 'sonner';
-import { Loader2, MapPin, AlertCircle, CalendarIcon } from 'lucide-react';
+import { Loader2, MapPin, AlertCircle } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from '@/components/ui/command';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { Check } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Calendar } from '@/components/ui/calendar';
-import { format } from 'date-fns';
+import DatePicker from '../common/DatePicker';
 
 interface FormData {
   partyId: string;
@@ -45,14 +45,15 @@ const zeroPaymentVisitTypes = [
   'In Shop',
 ];
 
-export default function AddVisitForm() {
+function AddVisitForm() {
   const navigate = useNavigate();
-  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<FormData>();
+  const { register, handleSubmit, watch, setValue, formState: { errors } } = useForm<FormData>({
+    mode: 'onBlur',
+  });
   const { data: parties = [] } = useGetAllParties();
   const createMutation = useCreateVisit();
   const geolocation = useGeolocation();
   const [open, setOpen] = useState(false);
-  const [datePickerOpen, setDatePickerOpen] = useState(false);
 
   const paymentAmount = watch('paymentAmount');
   const visitType = watch('visitType');
@@ -60,23 +61,25 @@ export default function AddVisitForm() {
   const nextVisitDate = watch('nextVisitDate');
 
   const isZeroPayment = parseFloat(paymentAmount) === 0;
-  const availableVisitTypes = isZeroPayment ? zeroPaymentVisitTypes : allVisitTypes;
+  
+  // Memoize available visit types
+  const availableVisitTypes = useMemo(() => {
+    return isZeroPayment ? zeroPaymentVisitTypes : allVisitTypes;
+  }, [isZeroPayment]);
 
   useEffect(() => {
     const amount = parseFloat(paymentAmount);
     
-    // If payment amount changes to 0, reset visit type if it's not in the allowed list
     if (amount === 0 && visitType && !zeroPaymentVisitTypes.includes(visitType)) {
       setValue('visitType', '');
     }
     
-    // If payment amount changes from 0 to non-zero, reset visit type if it was a zero-payment type
     if (amount > 0 && visitType && zeroPaymentVisitTypes.includes(visitType) && !allVisitTypes.includes(visitType)) {
       setValue('visitType', 'Collection/Shop Visit');
     }
   }, [paymentAmount, visitType, setValue]);
 
-  const onSubmit = async (data: FormData) => {
+  const onSubmit = useCallback(async (data: FormData) => {
     const amount = parseFloat(data.paymentAmount) || 0;
     
     if (amount === 0 && !data.visitType) {
@@ -113,9 +116,27 @@ export default function AddVisitForm() {
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to create visit');
     }
-  };
+  }, [createMutation, geolocation, navigate]);
 
-  const selectedParty = parties.find(p => p.id.toString() === selectedPartyId);
+  const selectedParty = useMemo(() => {
+    return parties.find(p => p.id.toString() === selectedPartyId);
+  }, [parties, selectedPartyId]);
+
+  // Memoize scheduled dates
+  const scheduledDates = useMemo(() => {
+    return parties
+      .filter((p) => p.nextVisitDate)
+      .map((p) => new Date(Number(p.nextVisitDate!) / 1_000_000));
+  }, [parties]);
+
+  const handlePartySelect = useCallback((partyId: string) => {
+    setValue('partyId', partyId);
+    setOpen(false);
+  }, [setValue]);
+
+  const handleVisitTypeChange = useCallback((value: string) => {
+    setValue('visitType', value);
+  }, [setValue]);
 
   return (
     <form onSubmit={handleSubmit(onSubmit)}>
@@ -129,7 +150,7 @@ export default function AddVisitForm() {
                   variant="outline"
                   role="combobox"
                   aria-expanded={open}
-                  className="w-full justify-between"
+                  className="w-full justify-between min-h-[44px]"
                 >
                   {selectedParty ? selectedParty.name : "Select party..."}
                 </Button>
@@ -143,20 +164,18 @@ export default function AddVisitForm() {
                       <CommandItem
                         key={party.id.toString()}
                         value={party.name}
-                        onSelect={() => {
-                          setValue('partyId', party.id.toString());
-                          setOpen(false);
-                        }}
+                        onSelect={() => handlePartySelect(party.id.toString())}
+                        className="min-h-[44px]"
                       >
                         <Check
                           className={cn(
-                            "mr-2 h-4 w-4",
+                            "mr-2 h-4 w-4 flex-shrink-0",
                             selectedPartyId === party.id.toString() ? "opacity-100" : "opacity-0"
                           )}
                         />
-                        <div>
-                          <p className="font-medium">{party.name}</p>
-                          <p className="text-xs text-muted-foreground">{party.contactPerson}</p>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-medium truncate">{party.name}</p>
+                          <p className="text-xs text-muted-foreground truncate">{party.contactPerson}</p>
                         </div>
                       </CommandItem>
                     ))}
@@ -164,7 +183,6 @@ export default function AddVisitForm() {
                 </Command>
               </PopoverContent>
             </Popover>
-            <input type="hidden" {...register('partyId', { required: 'Party is required' })} />
             {errors.partyId && (
               <p className="text-sm text-destructive">{errors.partyId.message}</p>
             )}
@@ -176,9 +194,9 @@ export default function AddVisitForm() {
               id="paymentAmount"
               type="number"
               step="0.01"
-              inputMode="decimal"
               {...register('paymentAmount', { required: 'Payment amount is required' })}
               placeholder="0.00"
+              className="min-h-[44px]"
             />
             {errors.paymentAmount && (
               <p className="text-sm text-destructive">{errors.paymentAmount.message}</p>
@@ -186,14 +204,9 @@ export default function AddVisitForm() {
           </div>
 
           <div className="space-y-2">
-            <Label htmlFor="visitType">
-              Visit Type {isZeroPayment && <span className="text-destructive">*</span>}
-            </Label>
-            <Select
-              value={visitType}
-              onValueChange={(value) => setValue('visitType', value)}
-            >
-              <SelectTrigger id="visitType">
+            <Label htmlFor="visitType">Visit Type *</Label>
+            <Select value={visitType} onValueChange={handleVisitTypeChange}>
+              <SelectTrigger id="visitType" className="min-h-[44px]">
                 <SelectValue placeholder="Select visit type" />
               </SelectTrigger>
               <SelectContent>
@@ -204,110 +217,80 @@ export default function AddVisitForm() {
                 ))}
               </SelectContent>
             </Select>
+            {isZeroPayment && (
+              <p className="text-xs text-muted-foreground flex items-start gap-1">
+                <AlertCircle className="h-3 w-3 mt-0.5 flex-shrink-0" />
+                Only "By Phone" and "In Shop" visit types are available for zero payment
+              </p>
+            )}
           </div>
-
-          {isZeroPayment && (
-            <div className="space-y-2">
-              <Label htmlFor="nextVisitDate">Next Visit Date</Label>
-              <Popover open={datePickerOpen} onOpenChange={setDatePickerOpen}>
-                <PopoverTrigger asChild>
-                  <Button
-                    variant="outline"
-                    className={cn(
-                      "w-full justify-start text-left font-normal",
-                      !nextVisitDate && "text-muted-foreground"
-                    )}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {nextVisitDate ? format(nextVisitDate, "PPP") : "Pick a date"}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={nextVisitDate}
-                    onSelect={(date) => {
-                      setValue('nextVisitDate', date);
-                      setDatePickerOpen(false);
-                    }}
-                    disabled={(date) => {
-                      const today = new Date();
-                      today.setHours(0, 0, 0, 0);
-                      return date < today;
-                    }}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-          )}
 
           <div className="space-y-2">
             <Label htmlFor="notes">Notes</Label>
             <Textarea
               id="notes"
               {...register('notes')}
-              placeholder="Additional notes about this visit..."
+              placeholder="Add any additional notes about this visit..."
               rows={4}
+              className="resize-none"
             />
           </div>
 
-          <div className="rounded-lg border p-4 bg-muted/50">
-            <div className="flex items-start gap-3">
-              <MapPin className="h-5 w-5 text-muted-foreground mt-0.5" />
-              <div className="flex-1">
-                <p className="text-sm font-medium mb-1">Location</p>
-                {geolocation.loading ? (
-                  <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                    Getting location...
-                  </div>
-                ) : geolocation.permissionDenied ? (
-                  <div className="flex items-center gap-2 text-sm text-destructive">
-                    <AlertCircle className="h-4 w-4" />
-                    Location permission denied - No GPS
-                  </div>
-                ) : geolocation.error ? (
-                  <p className="text-sm text-destructive">{geolocation.error}</p>
-                ) : geolocation.latitude && geolocation.longitude ? (
-                  <div className="text-sm text-muted-foreground">
-                    <p>Lat: {geolocation.latitude.toFixed(6)}</p>
-                    <p>Lng: {geolocation.longitude.toFixed(6)}</p>
-                    <p className="text-xs mt-1">
-                      Captured at {new Date(geolocation.timestamp!).toLocaleTimeString()}
-                    </p>
-                  </div>
-                ) : null}
-              </div>
-            </div>
+          <div className="space-y-2">
+            <Label htmlFor="nextVisitDate">Next Visit Date (Optional)</Label>
+            <DatePicker
+              value={nextVisitDate}
+              onChange={(date) => setValue('nextVisitDate', date)}
+              placeholder="Select next visit date"
+              highlightedDates={scheduledDates}
+            />
           </div>
-        </CardContent>
-      </Card>
 
-      <div className="fixed bottom-0 left-0 right-0 border-t bg-card shadow-lg z-10">
-        <div className="container mx-auto px-4 py-4 max-w-2xl">
-          <div className="flex gap-3">
+          <div className="rounded-lg border p-4 space-y-2">
+            <div className="flex items-center gap-2">
+              <MapPin className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium">Location</span>
+            </div>
+            {geolocation.loading ? (
+              <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Getting your location...
+              </div>
+            ) : geolocation.error ? (
+              <p className="text-sm text-destructive">{geolocation.error}</p>
+            ) : geolocation.latitude && geolocation.longitude ? (
+              <p className="text-sm text-muted-foreground">
+                Location captured: {geolocation.latitude.toFixed(6)}, {geolocation.longitude.toFixed(6)}
+              </p>
+            ) : (
+              <p className="text-sm text-muted-foreground">Location will be captured automatically</p>
+            )}
+          </div>
+
+          <div className="flex gap-3 pt-4">
             <Button
               type="button"
               variant="outline"
               onClick={() => navigate({ to: '/' })}
-              className="flex-1"
+              className="flex-1 min-h-[44px]"
             >
               Cancel
             </Button>
             <Button
               type="submit"
-              disabled={createMutation.isPending}
-              className="flex-1"
+              disabled={createMutation.isPending || !selectedPartyId}
+              className="flex-1 min-h-[44px]"
             >
               {createMutation.isPending && (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               )}
-              Add Visit
+              Record Visit
             </Button>
           </div>
-        </div>
-      </div>
+        </CardContent>
+      </Card>
     </form>
   );
 }
+
+export default memo(AddVisitForm);

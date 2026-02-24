@@ -1,3 +1,4 @@
+import { useCallback, memo } from 'react';
 import { useForm } from 'react-hook-form';
 import { useCreateParty } from '../../hooks/useQueries';
 import {
@@ -37,18 +38,19 @@ interface FormData {
   pan: string;
 }
 
-export default function AddPartyDrawer({ open, onOpenChange }: AddPartyDrawerProps) {
+function AddPartyDrawer({ open, onOpenChange }: AddPartyDrawerProps) {
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<FormData>({
     defaultValues: {
       status: PartyStatus.Active,
       dueAmount: '0',
       pan: '',
     },
+    mode: 'onBlur',
   });
   const createMutation = useCreateParty();
   const status = watch('status');
 
-  const onSubmit = async (data: FormData) => {
+  const onSubmit = useCallback(async (data: FormData) => {
     try {
       await createMutation.mutateAsync({
         name: data.name,
@@ -66,11 +68,15 @@ export default function AddPartyDrawer({ open, onOpenChange }: AddPartyDrawerPro
     } catch (error) {
       toast.error(error instanceof Error ? error.message : 'Failed to create party');
     }
-  };
+  }, [createMutation, reset, onOpenChange]);
+
+  const handleStatusChange = useCallback((value: string) => {
+    setValue('status', value as PartyStatus);
+  }, [setValue]);
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="overflow-y-auto">
+      <SheetContent className="overflow-y-auto w-full sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>Add New Party</SheetTitle>
           <SheetDescription>
@@ -85,6 +91,7 @@ export default function AddPartyDrawer({ open, onOpenChange }: AddPartyDrawerPro
               id="name"
               {...register('name', { required: 'Name is required' })}
               placeholder="ABC Corporation"
+              className="min-h-[44px]"
             />
             {errors.name && (
               <p className="text-sm text-destructive">{errors.name.message}</p>
@@ -97,6 +104,7 @@ export default function AddPartyDrawer({ open, onOpenChange }: AddPartyDrawerPro
               id="contactPerson"
               {...register('contactPerson', { required: 'Contact person is required' })}
               placeholder="John Doe"
+              className="min-h-[44px]"
             />
             {errors.contactPerson && (
               <p className="text-sm text-destructive">{errors.contactPerson.message}</p>
@@ -116,6 +124,7 @@ export default function AddPartyDrawer({ open, onOpenChange }: AddPartyDrawerPro
                 },
               })}
               placeholder="john@example.com"
+              className="min-h-[44px]"
             />
             {errors.email && (
               <p className="text-sm text-destructive">{errors.email.message}</p>
@@ -128,7 +137,8 @@ export default function AddPartyDrawer({ open, onOpenChange }: AddPartyDrawerPro
               id="phone"
               type="tel"
               {...register('phone', { required: 'Phone is required' })}
-              placeholder="+1 (555) 123-4567"
+              placeholder="+91 98765 43210"
+              className="min-h-[44px]"
             />
             {errors.phone && (
               <p className="text-sm text-destructive">{errors.phone.message}</p>
@@ -141,6 +151,7 @@ export default function AddPartyDrawer({ open, onOpenChange }: AddPartyDrawerPro
               id="address"
               {...register('address')}
               placeholder="123 Main St, City, State 12345"
+              className="min-h-[44px]"
             />
           </div>
 
@@ -150,6 +161,7 @@ export default function AddPartyDrawer({ open, onOpenChange }: AddPartyDrawerPro
               id="pan"
               {...register('pan')}
               placeholder="ABCDE1234F"
+              className="min-h-[44px]"
             />
           </div>
 
@@ -161,6 +173,7 @@ export default function AddPartyDrawer({ open, onOpenChange }: AddPartyDrawerPro
               step="0.01"
               {...register('dueAmount')}
               placeholder="0.00"
+              className="min-h-[44px]"
             />
           </div>
 
@@ -168,9 +181,9 @@ export default function AddPartyDrawer({ open, onOpenChange }: AddPartyDrawerPro
             <Label htmlFor="status">Status</Label>
             <Select
               value={status}
-              onValueChange={(value) => setValue('status', value as PartyStatus)}
+              onValueChange={handleStatusChange}
             >
-              <SelectTrigger id="status">
+              <SelectTrigger id="status" className="min-h-[44px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -185,11 +198,11 @@ export default function AddPartyDrawer({ open, onOpenChange }: AddPartyDrawerPro
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="flex-1"
+              className="flex-1 min-h-[44px]"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={createMutation.isPending} className="flex-1">
+            <Button type="submit" disabled={createMutation.isPending} className="flex-1 min-h-[44px]">
               {createMutation.isPending && (
                 <Loader2 className="h-4 w-4 mr-2 animate-spin" />
               )}
@@ -201,3 +214,5 @@ export default function AddPartyDrawer({ open, onOpenChange }: AddPartyDrawerPro
     </Sheet>
   );
 }
+
+export default memo(AddPartyDrawer);

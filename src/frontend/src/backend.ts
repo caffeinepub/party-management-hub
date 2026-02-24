@@ -104,7 +104,7 @@ export interface Party {
     createdAt: Time;
     contactPerson: string;
     nextVisitDate?: Time;
-    email: string;
+    email: Email;
     address: string;
     phone: string;
     dueAmount: number;
@@ -121,45 +121,36 @@ export interface Visit {
     location?: Location;
     partyId: PartyId;
 }
+export type Email = string;
 export enum PartyStatus {
     Inactive = "Inactive",
     Active = "Active"
 }
 export interface backendInterface {
-    checkEmailUniqueness(email: string): Promise<boolean>;
     createPartiesFromExcel(partyData: Array<Party>): Promise<void>;
     createParty(name: string, contactPerson: string, email: string, phone: string, address: string, dueAmount: number, status: PartyStatus, pan: string | null): Promise<PartyId>;
     createVisit(partyId: PartyId, visitDate: Time, paymentAmount: number, visitType: string, location: Location | null, locationTimestamp: Time | null, notes: string, nextVisitDate: Time | null): Promise<VisitId>;
-    downloadExcelTemplate(): Promise<Uint8Array>;
+    findAndDeleteDuplicateParties(): Promise<void>;
     getAllParties(): Promise<Array<Party>>;
     getDashboardKPIs(): Promise<{
         activeParties: bigint;
+        todaysTotalVisits: bigint;
         totalDueAmount: number;
         recentlyAddedParties: bigint;
     }>;
     getParty(partyId: PartyId): Promise<Party>;
+    getPartyLocations(): Promise<Array<[PartyId, Location]>>;
+    getTodaysVisits(): Promise<Array<Visit>>;
+    getTotalActiveParties(): Promise<bigint>;
     getUpcomingVisits(): Promise<Array<[Party, boolean]>>;
-    getVisitsByParty(partyId: PartyId): Promise<Array<Visit>>;
+    getVisitsByDate(start: Time, end: Time): Promise<Array<Visit>>;
+    pruneZeroDueParties(): Promise<void>;
     softDeleteParty(partyId: PartyId): Promise<void>;
-    updateParty(partyId: PartyId, name: string, contactPerson: string, email: string, phone: string, address: string, dueAmount: number, status: PartyStatus, pan: string | null): Promise<void>;
+    updateParty(id: PartyId, name: string, contactPerson: string, email: Email, phone: string, address: string, dueAmount: number, status: PartyStatus, pan: string | null): Promise<PartyId>;
 }
-import type { Location as _Location, Party as _Party, PartyId as _PartyId, PartyStatus as _PartyStatus, Time as _Time, Visit as _Visit, VisitId as _VisitId } from "./declarations/backend.did.d.ts";
+import type { Email as _Email, Location as _Location, Party as _Party, PartyId as _PartyId, PartyStatus as _PartyStatus, Time as _Time, Visit as _Visit, VisitId as _VisitId } from "./declarations/backend.did.d.ts";
 export class Backend implements backendInterface {
     constructor(private actor: ActorSubclass<_SERVICE>, private _uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, private _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, private processError?: (error: unknown) => never){}
-    async checkEmailUniqueness(arg0: string): Promise<boolean> {
-        if (this.processError) {
-            try {
-                const result = await this.actor.checkEmailUniqueness(arg0);
-                return result;
-            } catch (e) {
-                this.processError(e);
-                throw new Error("unreachable");
-            }
-        } else {
-            const result = await this.actor.checkEmailUniqueness(arg0);
-            return result;
-        }
-    }
     async createPartiesFromExcel(arg0: Array<Party>): Promise<void> {
         if (this.processError) {
             try {
@@ -202,17 +193,17 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async downloadExcelTemplate(): Promise<Uint8Array> {
+    async findAndDeleteDuplicateParties(): Promise<void> {
         if (this.processError) {
             try {
-                const result = await this.actor.downloadExcelTemplate();
+                const result = await this.actor.findAndDeleteDuplicateParties();
                 return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.downloadExcelTemplate();
+            const result = await this.actor.findAndDeleteDuplicateParties();
             return result;
         }
     }
@@ -232,6 +223,7 @@ export class Backend implements backendInterface {
     }
     async getDashboardKPIs(): Promise<{
         activeParties: bigint;
+        todaysTotalVisits: bigint;
         totalDueAmount: number;
         recentlyAddedParties: bigint;
     }> {
@@ -262,32 +254,88 @@ export class Backend implements backendInterface {
             return from_candid_Party_n10(this._uploadFile, this._downloadFile, result);
         }
     }
-    async getUpcomingVisits(): Promise<Array<[Party, boolean]>> {
+    async getPartyLocations(): Promise<Array<[PartyId, Location]>> {
         if (this.processError) {
             try {
-                const result = await this.actor.getUpcomingVisits();
+                const result = await this.actor.getPartyLocations();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getPartyLocations();
+            return result;
+        }
+    }
+    async getTodaysVisits(): Promise<Array<Visit>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getTodaysVisits();
                 return from_candid_vec_n16(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.getUpcomingVisits();
+            const result = await this.actor.getTodaysVisits();
             return from_candid_vec_n16(this._uploadFile, this._downloadFile, result);
         }
     }
-    async getVisitsByParty(arg0: PartyId): Promise<Array<Visit>> {
+    async getTotalActiveParties(): Promise<bigint> {
         if (this.processError) {
             try {
-                const result = await this.actor.getVisitsByParty(arg0);
-                return from_candid_vec_n18(this._uploadFile, this._downloadFile, result);
+                const result = await this.actor.getTotalActiveParties();
+                return result;
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.getVisitsByParty(arg0);
-            return from_candid_vec_n18(this._uploadFile, this._downloadFile, result);
+            const result = await this.actor.getTotalActiveParties();
+            return result;
+        }
+    }
+    async getUpcomingVisits(): Promise<Array<[Party, boolean]>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getUpcomingVisits();
+                return from_candid_vec_n20(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getUpcomingVisits();
+            return from_candid_vec_n20(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async getVisitsByDate(arg0: Time, arg1: Time): Promise<Array<Visit>> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.getVisitsByDate(arg0, arg1);
+                return from_candid_vec_n16(this._uploadFile, this._downloadFile, result);
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.getVisitsByDate(arg0, arg1);
+            return from_candid_vec_n16(this._uploadFile, this._downloadFile, result);
+        }
+    }
+    async pruneZeroDueParties(): Promise<void> {
+        if (this.processError) {
+            try {
+                const result = await this.actor.pruneZeroDueParties();
+                return result;
+            } catch (e) {
+                this.processError(e);
+                throw new Error("unreachable");
+            }
+        } else {
+            const result = await this.actor.pruneZeroDueParties();
+            return result;
         }
     }
     async softDeleteParty(arg0: PartyId): Promise<void> {
@@ -304,7 +352,7 @@ export class Backend implements backendInterface {
             return result;
         }
     }
-    async updateParty(arg0: PartyId, arg1: string, arg2: string, arg3: string, arg4: string, arg5: string, arg6: number, arg7: PartyStatus, arg8: string | null): Promise<void> {
+    async updateParty(arg0: PartyId, arg1: string, arg2: string, arg3: Email, arg4: string, arg5: string, arg6: number, arg7: PartyStatus, arg8: string | null): Promise<PartyId> {
         if (this.processError) {
             try {
                 const result = await this.actor.updateParty(arg0, arg1, arg2, arg3, arg4, arg5, arg6, to_candid_PartyStatus_n4(this._uploadFile, this._downloadFile, arg7), to_candid_opt_n6(this._uploadFile, this._downloadFile, arg8));
@@ -325,8 +373,8 @@ function from_candid_PartyStatus_n13(_uploadFile: (file: ExternalBlob) => Promis
 function from_candid_Party_n10(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Party): Party {
     return from_candid_record_n11(_uploadFile, _downloadFile, value);
 }
-function from_candid_Visit_n19(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Visit): Visit {
-    return from_candid_record_n20(_uploadFile, _downloadFile, value);
+function from_candid_Visit_n17(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: _Visit): Visit {
+    return from_candid_record_n18(_uploadFile, _downloadFile, value);
 }
 function from_candid_opt_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [string]): string | null {
     return value.length === 0 ? null : value[0];
@@ -334,7 +382,7 @@ function from_candid_opt_n12(_uploadFile: (file: ExternalBlob) => Promise<Uint8A
 function from_candid_opt_n15(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Time]): Time | null {
     return value.length === 0 ? null : value[0];
 }
-function from_candid_opt_n21(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Location]): Location | null {
+function from_candid_opt_n19(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [] | [_Location]): Location | null {
     return value.length === 0 ? null : value[0];
 }
 function from_candid_record_n11(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
@@ -346,7 +394,7 @@ function from_candid_record_n11(_uploadFile: (file: ExternalBlob) => Promise<Uin
     createdAt: _Time;
     contactPerson: string;
     nextVisitDate: [] | [_Time];
-    email: string;
+    email: _Email;
     address: string;
     phone: string;
     dueAmount: number;
@@ -359,7 +407,7 @@ function from_candid_record_n11(_uploadFile: (file: ExternalBlob) => Promise<Uin
     createdAt: Time;
     contactPerson: string;
     nextVisitDate?: Time;
-    email: string;
+    email: Email;
     address: string;
     phone: string;
     dueAmount: number;
@@ -379,7 +427,7 @@ function from_candid_record_n11(_uploadFile: (file: ExternalBlob) => Promise<Uin
         dueAmount: value.dueAmount
     };
 }
-function from_candid_record_n20(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
+function from_candid_record_n18(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: {
     id: _VisitId;
     visitDate: _Time;
     locationTimestamp: [] | [_Time];
@@ -408,11 +456,11 @@ function from_candid_record_n20(_uploadFile: (file: ExternalBlob) => Promise<Uin
         nextVisitDate: record_opt_to_undefined(from_candid_opt_n15(_uploadFile, _downloadFile, value.nextVisitDate)),
         notes: value.notes,
         paymentAmount: value.paymentAmount,
-        location: record_opt_to_undefined(from_candid_opt_n21(_uploadFile, _downloadFile, value.location)),
+        location: record_opt_to_undefined(from_candid_opt_n19(_uploadFile, _downloadFile, value.location)),
         partyId: value.partyId
     };
 }
-function from_candid_tuple_n17(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [_Party, boolean]): [Party, boolean] {
+function from_candid_tuple_n21(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: [_Party, boolean]): [Party, boolean] {
     return [
         from_candid_Party_n10(_uploadFile, _downloadFile, value[0]),
         value[1]
@@ -425,11 +473,11 @@ function from_candid_variant_n14(_uploadFile: (file: ExternalBlob) => Promise<Ui
 }): PartyStatus {
     return "Inactive" in value ? PartyStatus.Inactive : "Active" in value ? PartyStatus.Active : value;
 }
-function from_candid_vec_n16(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<[_Party, boolean]>): Array<[Party, boolean]> {
-    return value.map((x)=>from_candid_tuple_n17(_uploadFile, _downloadFile, x));
+function from_candid_vec_n16(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Visit>): Array<Visit> {
+    return value.map((x)=>from_candid_Visit_n17(_uploadFile, _downloadFile, x));
 }
-function from_candid_vec_n18(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Visit>): Array<Visit> {
-    return value.map((x)=>from_candid_Visit_n19(_uploadFile, _downloadFile, x));
+function from_candid_vec_n20(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<[_Party, boolean]>): Array<[Party, boolean]> {
+    return value.map((x)=>from_candid_tuple_n21(_uploadFile, _downloadFile, x));
 }
 function from_candid_vec_n9(_uploadFile: (file: ExternalBlob) => Promise<Uint8Array>, _downloadFile: (file: Uint8Array) => Promise<ExternalBlob>, value: Array<_Party>): Array<Party> {
     return value.map((x)=>from_candid_Party_n10(_uploadFile, _downloadFile, x));
@@ -458,7 +506,7 @@ function to_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8A
     createdAt: Time;
     contactPerson: string;
     nextVisitDate?: Time;
-    email: string;
+    email: Email;
     address: string;
     phone: string;
     dueAmount: number;
@@ -471,7 +519,7 @@ function to_candid_record_n3(_uploadFile: (file: ExternalBlob) => Promise<Uint8A
     createdAt: _Time;
     contactPerson: string;
     nextVisitDate: [] | [_Time];
-    email: string;
+    email: _Email;
     address: string;
     phone: string;
     dueAmount: number;

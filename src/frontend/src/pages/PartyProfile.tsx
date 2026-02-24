@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from '@tanstack/react-router';
-import { useGetParty, useSoftDeleteParty, useUpdateParty } from '../hooks/useQueries';
+import { useGetParty, useSoftDeleteParty } from '../hooks/useQueries';
 import { Loader2 } from 'lucide-react';
 import PartyHeader from '../components/party/PartyHeader';
 import MoneyCard from '../components/party/MoneyCard';
@@ -54,11 +54,11 @@ export default function PartyProfile() {
         status={party.status}
       />
 
-      <div className="mt-8 grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2">
+      <div className="mt-6 md:mt-8 grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+        <div className="lg:col-span-2 order-2 lg:order-1">
           <PartyTabs party={party} />
         </div>
-        <div>
+        <div className="order-1 lg:order-2">
           <MoneyCard amount={party.dueAmount} />
         </div>
       </div>

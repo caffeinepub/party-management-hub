@@ -1,66 +1,54 @@
-import { useState } from 'react';
-import { useGetAllParties, useGetDashboardKPIs } from '../hooks/useQueries';
-import { useDebounce } from '../hooks/useDebounce';
+import { Suspense } from 'react';
 import KPICards from '../components/dashboard/KPICards';
-import GlobalSearch from '../components/dashboard/GlobalSearch';
-import ActionHub from '../components/dashboard/ActionHub';
-import PartiesTable from '../components/dashboard/PartiesTable';
 import UpcomingVisitsWidget from '../components/dashboard/UpcomingVisitsWidget';
-import AddPartyDrawer from '../components/party/AddPartyDrawer';
-import ExcelImportDialog from '../components/party/ExcelImportDialog';
+import { Skeleton } from '@/components/ui/skeleton';
+
+function KPICardsSkeleton() {
+  return (
+    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 md:gap-6">
+      {[1, 2, 3].map((i) => (
+        <div key={i} className="rounded-lg border bg-card">
+          <div className="p-6 space-y-4">
+            <Skeleton className="h-4 w-24" />
+            <Skeleton className="h-8 w-20" />
+            <Skeleton className="h-9 w-full" />
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function UpcomingVisitsWidgetSkeleton() {
+  return (
+    <div className="rounded-lg border bg-card">
+      <div className="p-6">
+        <Skeleton className="h-6 w-32 mb-4" />
+        <div className="space-y-3">
+          {[1, 2, 3].map((i) => (
+            <Skeleton key={i} className="h-16 w-full" />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 export default function Dashboard() {
-  const [searchTerm, setSearchTerm] = useState('');
-  const [isAddPartyOpen, setIsAddPartyOpen] = useState(false);
-  const [isImportOpen, setIsImportOpen] = useState(false);
-
-  const debouncedSearch = useDebounce(searchTerm, 300);
-  const { data: kpis, isLoading: kpisLoading } = useGetDashboardKPIs();
-  const { data: parties = [], isLoading: partiesLoading } = useGetAllParties();
-
-  const filteredParties = parties.filter((party) => {
-    const search = debouncedSearch.toLowerCase();
-    return (
-      party.name.toLowerCase().includes(search) ||
-      party.contactPerson.toLowerCase().includes(search) ||
-      party.email.toLowerCase().includes(search) ||
-      party.phone.toLowerCase().includes(search)
-    );
-  });
-
   return (
-    <div className="space-y-8">
+    <div className="space-y-6 md:space-y-8">
       <div>
-        <h1 className="text-4xl font-bold tracking-tight mb-2">Dashboard</h1>
+        <h1 className="text-3xl md:text-4xl font-bold tracking-tight mb-2">Dashboard</h1>
         <p className="text-muted-foreground">Manage your parties and track visits</p>
       </div>
 
-      <KPICards
-        totalParties={Number(kpis?.activeParties || 0)}
-        totalDueAmount={kpis?.totalDueAmount || 0}
-        recentlyAdded={Number(kpis?.recentlyAddedParties || 0)}
-        isLoading={kpisLoading}
-      />
+      <Suspense fallback={<KPICardsSkeleton />}>
+        <KPICards />
+      </Suspense>
 
-      <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center justify-between">
-        <ActionHub
-          onAddParty={() => setIsAddPartyOpen(true)}
-          onImportExcel={() => setIsImportOpen(true)}
-        />
-        <GlobalSearch value={searchTerm} onChange={setSearchTerm} />
-      </div>
-
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2">
-          <PartiesTable parties={filteredParties} isLoading={partiesLoading} />
-        </div>
-        <div>
-          <UpcomingVisitsWidget />
-        </div>
-      </div>
-
-      <AddPartyDrawer open={isAddPartyOpen} onOpenChange={setIsAddPartyOpen} />
-      <ExcelImportDialog open={isImportOpen} onOpenChange={setIsImportOpen} />
+      <Suspense fallback={<UpcomingVisitsWidgetSkeleton />}>
+        <UpcomingVisitsWidget />
+      </Suspense>
     </div>
   );
 }

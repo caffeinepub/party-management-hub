@@ -1,13 +1,29 @@
-const geocodeCache = new Map<string, { lat: number; lng: number } | null>();
+import { useGeocodingCache } from '../hooks/useGeocodingCache';
 
-export async function geocodeAddress(address: string): Promise<{ lat: number; lng: number } | null> {
+// In-memory fallback cache for when localStorage is unavailable
+const memoryCache = new Map<string, { lat: number; lng: number } | null>();
+
+export async function geocodeAddress(
+  address: string,
+  cacheHooks?: ReturnType<typeof useGeocodingCache>
+): Promise<{ lat: number; lng: number } | null> {
   if (!address || address.trim() === '') {
     return null;
   }
 
   const cacheKey = address.toLowerCase().trim();
-  if (geocodeCache.has(cacheKey)) {
-    return geocodeCache.get(cacheKey)!;
+
+  // Try persistent cache first (if hooks provided)
+  if (cacheHooks) {
+    const cached = cacheHooks.get(cacheKey);
+    if (cached) {
+      return cached;
+    }
+  }
+
+  // Try memory cache as fallback
+  if (memoryCache.has(cacheKey)) {
+    return memoryCache.get(cacheKey)!;
   }
 
   try {
@@ -21,8 +37,12 @@ export async function geocodeAddress(address: string): Promise<{ lat: number; ln
     );
 
     if (!response.ok) {
-      geocodeCache.set(cacheKey, null);
-      return null;
+      const nullResult = null;
+      memoryCache.set(cacheKey, nullResult);
+      if (cacheHooks) {
+        cacheHooks.set(cacheKey, nullResult);
+      }
+      return nullResult;
     }
 
     const data = await response.json();
@@ -32,15 +52,26 @@ export async function geocodeAddress(address: string): Promise<{ lat: number; ln
         lat: parseFloat(data[0].lat),
         lng: parseFloat(data[0].lon),
       };
-      geocodeCache.set(cacheKey, result);
+      memoryCache.set(cacheKey, result);
+      if (cacheHooks) {
+        cacheHooks.set(cacheKey, result);
+      }
       return result;
     }
 
-    geocodeCache.set(cacheKey, null);
-    return null;
+    const nullResult = null;
+    memoryCache.set(cacheKey, nullResult);
+    if (cacheHooks) {
+      cacheHooks.set(cacheKey, nullResult);
+    }
+    return nullResult;
   } catch (error) {
     console.error('Geocoding error:', error);
-    geocodeCache.set(cacheKey, null);
-    return null;
+    const nullResult = null;
+    memoryCache.set(cacheKey, nullResult);
+    if (cacheHooks) {
+      cacheHooks.set(cacheKey, nullResult);
+    }
+    return nullResult;
   }
 }

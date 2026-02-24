@@ -10,6 +10,7 @@ import type { ActorMethod } from '@icp-sdk/core/agent';
 import type { IDL } from '@icp-sdk/core/candid';
 import type { Principal } from '@icp-sdk/core/principal';
 
+export type Email = string;
 export interface Location { 'latitude' : number, 'longitude' : number }
 export interface Party {
   'id' : PartyId,
@@ -20,7 +21,7 @@ export interface Party {
   'createdAt' : Time,
   'contactPerson' : string,
   'nextVisitDate' : [] | [Time],
-  'email' : string,
+  'email' : Email,
   'address' : string,
   'phone' : string,
   'dueAmount' : number,
@@ -42,7 +43,6 @@ export interface Visit {
 }
 export type VisitId = bigint;
 export interface _SERVICE {
-  'checkEmailUniqueness' : ActorMethod<[string], boolean>,
   'createPartiesFromExcel' : ActorMethod<[Array<Party>], undefined>,
   'createParty' : ActorMethod<
     [
@@ -70,33 +70,38 @@ export interface _SERVICE {
     ],
     VisitId
   >,
-  'downloadExcelTemplate' : ActorMethod<[], Uint8Array>,
+  'findAndDeleteDuplicateParties' : ActorMethod<[], undefined>,
   'getAllParties' : ActorMethod<[], Array<Party>>,
   'getDashboardKPIs' : ActorMethod<
     [],
     {
       'activeParties' : bigint,
+      'todaysTotalVisits' : bigint,
       'totalDueAmount' : number,
       'recentlyAddedParties' : bigint,
     }
   >,
   'getParty' : ActorMethod<[PartyId], Party>,
+  'getPartyLocations' : ActorMethod<[], Array<[PartyId, Location]>>,
+  'getTodaysVisits' : ActorMethod<[], Array<Visit>>,
+  'getTotalActiveParties' : ActorMethod<[], bigint>,
   'getUpcomingVisits' : ActorMethod<[], Array<[Party, boolean]>>,
-  'getVisitsByParty' : ActorMethod<[PartyId], Array<Visit>>,
+  'getVisitsByDate' : ActorMethod<[Time, Time], Array<Visit>>,
+  'pruneZeroDueParties' : ActorMethod<[], undefined>,
   'softDeleteParty' : ActorMethod<[PartyId], undefined>,
   'updateParty' : ActorMethod<
     [
       PartyId,
       string,
       string,
-      string,
+      Email,
       string,
       string,
       number,
       PartyStatus,
       [] | [string],
     ],
-    undefined
+    PartyId
   >,
 }
 export declare const idlService: IDL.ServiceClass;

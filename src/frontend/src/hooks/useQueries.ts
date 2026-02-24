@@ -1,19 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { useActor } from './useActor';
-import type { Party, PartyId, PartyStatus, Visit, VisitId, Location } from '../backend';
-
-export function useGetDashboardKPIs() {
-  const { actor, isFetching } = useActor();
-
-  return useQuery({
-    queryKey: ['dashboardKPIs'],
-    queryFn: async () => {
-      if (!actor) return null;
-      return actor.getDashboardKPIs();
-    },
-    enabled: !!actor && !isFetching,
-  });
-}
+import type { Party, PartyId, PartyStatus, Time, Visit } from '../backend';
 
 export function useGetAllParties() {
   const { actor, isFetching } = useActor();
@@ -25,6 +12,8 @@ export function useGetAllParties() {
       return actor.getAllParties();
     },
     enabled: !!actor && !isFetching,
+    staleTime: 5 * 60 * 1000, // 5 minutes
+    gcTime: 10 * 60 * 1000, // 10 minutes
   });
 }
 
@@ -37,7 +26,8 @@ export function useGetParty(partyId: PartyId) {
       if (!actor) throw new Error('Actor not initialized');
       return actor.getParty(partyId);
     },
-    enabled: !!actor && !isFetching && !!partyId,
+    enabled: !!actor && !isFetching,
+    staleTime: 5 * 60 * 1000, // 5 minutes
   });
 }
 
@@ -70,7 +60,7 @@ export function useCreateParty() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['parties'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboardKPIs'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
     },
   });
 }
@@ -81,7 +71,7 @@ export function useUpdateParty() {
 
   return useMutation({
     mutationFn: async (data: {
-      partyId: PartyId;
+      id: PartyId;
       name: string;
       contactPerson: string;
       email: string;
@@ -93,7 +83,7 @@ export function useUpdateParty() {
     }) => {
       if (!actor) throw new Error('Actor not initialized');
       return actor.updateParty(
-        data.partyId,
+        data.id,
         data.name,
         data.contactPerson,
         data.email,
@@ -106,8 +96,8 @@ export function useUpdateParty() {
     },
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: ['parties'] });
-      queryClient.invalidateQueries({ queryKey: ['party', variables.partyId.toString()] });
-      queryClient.invalidateQueries({ queryKey: ['dashboardKPIs'] });
+      queryClient.invalidateQueries({ queryKey: ['party', variables.id.toString()] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
     },
   });
 }
@@ -123,21 +113,8 @@ export function useSoftDeleteParty() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['parties'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboardKPIs'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
     },
-  });
-}
-
-export function useGetVisitsByParty(partyId: PartyId) {
-  const { actor, isFetching } = useActor();
-
-  return useQuery<Visit[]>({
-    queryKey: ['visits', partyId.toString()],
-    queryFn: async () => {
-      if (!actor) return [];
-      return actor.getVisitsByParty(partyId);
-    },
-    enabled: !!actor && !isFetching && !!partyId,
   });
 }
 
@@ -148,13 +125,13 @@ export function useCreateVisit() {
   return useMutation({
     mutationFn: async (data: {
       partyId: PartyId;
-      visitDate: bigint;
+      visitDate: Time;
       paymentAmount: number;
       visitType: string;
-      location: Location | null;
-      locationTimestamp: bigint | null;
+      location: { latitude: number; longitude: number } | null;
+      locationTimestamp: Time | null;
       notes: string;
-      nextVisitDate: bigint | null;
+      nextVisitDate: Time | null;
     }) => {
       if (!actor) throw new Error('Actor not initialized');
       return actor.createVisit(
@@ -169,35 +146,83 @@ export function useCreateVisit() {
       );
     },
     onSuccess: (_, variables) => {
-      queryClient.invalidateQueries({ queryKey: ['visits', variables.partyId.toString()] });
       queryClient.invalidateQueries({ queryKey: ['party', variables.partyId.toString()] });
-      queryClient.invalidateQueries({ queryKey: ['parties'] });
-      queryClient.invalidateQueries({ queryKey: ['upcomingVisits'] });
-      queryClient.invalidateQueries({ queryKey: ['dashboardKPIs'] });
+      queryClient.invalidateQueries({ queryKey: ['upcoming-visits'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
+      queryClient.invalidateQueries({ queryKey: ['visits'] });
+      queryClient.invalidateQueries({ queryKey: ['todays-visits'] });
     },
+  });
+}
+
+export function useGetDashboardKPIs() {
+  const { actor, isFetching } = useActor();
+
+  return useQuery({
+    queryKey: ['dashboard-kpis'],
+    queryFn: async () => {
+      if (!actor) return null;
+      return actor.getDashboardKPIs();
+    },
+    enabled: !!actor && !isFetching,
+    staleTime: 60 * 1000, // 1 minute for KPIs
   });
 }
 
 export function useGetUpcomingVisits() {
   const { actor, isFetching } = useActor();
 
-  return useQuery<Array<[Party, boolean]>>({
-    queryKey: ['upcomingVisits'],
+  return useQuery<[Party, boolean][]>({
+    queryKey: ['upcoming-visits'],
     queryFn: async () => {
       if (!actor) return [];
       return actor.getUpcomingVisits();
     },
     enabled: !!actor && !isFetching,
+    staleTime: 60 * 1000, // 1 minute
   });
 }
 
-export function useCheckEmailUniqueness() {
+export function useGetVisitsByDateRange(start?: Time, end?: Time) {
+  const { actor, isFetching } = useActor();
+
+  return useQuery<Visit[]>({
+    queryKey: ['visits', 'dateRange', start?.toString(), end?.toString()],
+    queryFn: async () => {
+      if (!actor || !start || !end) return [];
+      return actor.getVisitsByDate(start, end);
+    },
+    enabled: !!actor && !isFetching && !!start && !!end,
+    staleTime: 2 * 60 * 1000, // 2 minutes
+  });
+}
+
+export function useTodaysVisits() {
+  const { actor, isFetching } = useActor();
+
+  return useQuery<Visit[]>({
+    queryKey: ['todays-visits'],
+    queryFn: async () => {
+      if (!actor) return [];
+      return actor.getTodaysVisits();
+    },
+    enabled: !!actor && !isFetching,
+    staleTime: 60 * 1000, // 1 minute
+  });
+}
+
+export function useCleanDuplicateParties() {
   const { actor } = useActor();
+  const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: async (email: string) => {
+    mutationFn: async () => {
       if (!actor) throw new Error('Actor not initialized');
-      return actor.checkEmailUniqueness(email);
+      return actor.findAndDeleteDuplicateParties();
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['parties'] });
+      queryClient.invalidateQueries({ queryKey: ['dashboard-kpis'] });
     },
   });
 }

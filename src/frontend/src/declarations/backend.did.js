@@ -14,6 +14,7 @@ export const PartyStatus = IDL.Variant({
   'Active' : IDL.Null,
 });
 export const Time = IDL.Int;
+export const Email = IDL.Text;
 export const Party = IDL.Record({
   'id' : PartyId,
   'pan' : IDL.Opt(IDL.Text),
@@ -23,7 +24,7 @@ export const Party = IDL.Record({
   'createdAt' : Time,
   'contactPerson' : IDL.Text,
   'nextVisitDate' : IDL.Opt(Time),
-  'email' : IDL.Text,
+  'email' : Email,
   'address' : IDL.Text,
   'phone' : IDL.Text,
   'dueAmount' : IDL.Float64,
@@ -46,7 +47,6 @@ export const Visit = IDL.Record({
 });
 
 export const idlService = IDL.Service({
-  'checkEmailUniqueness' : IDL.Func([IDL.Text], [IDL.Bool], ['query']),
   'createPartiesFromExcel' : IDL.Func([IDL.Vec(Party)], [], []),
   'createParty' : IDL.Func(
       [
@@ -76,13 +76,14 @@ export const idlService = IDL.Service({
       [VisitId],
       [],
     ),
-  'downloadExcelTemplate' : IDL.Func([], [IDL.Vec(IDL.Nat8)], ['query']),
+  'findAndDeleteDuplicateParties' : IDL.Func([], [], []),
   'getAllParties' : IDL.Func([], [IDL.Vec(Party)], ['query']),
   'getDashboardKPIs' : IDL.Func(
       [],
       [
         IDL.Record({
           'activeParties' : IDL.Nat,
+          'todaysTotalVisits' : IDL.Nat,
           'totalDueAmount' : IDL.Float64,
           'recentlyAddedParties' : IDL.Nat,
         }),
@@ -90,26 +91,34 @@ export const idlService = IDL.Service({
       ['query'],
     ),
   'getParty' : IDL.Func([PartyId], [Party], ['query']),
+  'getPartyLocations' : IDL.Func(
+      [],
+      [IDL.Vec(IDL.Tuple(PartyId, Location))],
+      ['query'],
+    ),
+  'getTodaysVisits' : IDL.Func([], [IDL.Vec(Visit)], ['query']),
+  'getTotalActiveParties' : IDL.Func([], [IDL.Nat], ['query']),
   'getUpcomingVisits' : IDL.Func(
       [],
       [IDL.Vec(IDL.Tuple(Party, IDL.Bool))],
       ['query'],
     ),
-  'getVisitsByParty' : IDL.Func([PartyId], [IDL.Vec(Visit)], ['query']),
+  'getVisitsByDate' : IDL.Func([Time, Time], [IDL.Vec(Visit)], ['query']),
+  'pruneZeroDueParties' : IDL.Func([], [], []),
   'softDeleteParty' : IDL.Func([PartyId], [], []),
   'updateParty' : IDL.Func(
       [
         PartyId,
         IDL.Text,
         IDL.Text,
-        IDL.Text,
+        Email,
         IDL.Text,
         IDL.Text,
         IDL.Float64,
         PartyStatus,
         IDL.Opt(IDL.Text),
       ],
-      [],
+      [PartyId],
       [],
     ),
 });
@@ -123,6 +132,7 @@ export const idlFactory = ({ IDL }) => {
     'Active' : IDL.Null,
   });
   const Time = IDL.Int;
+  const Email = IDL.Text;
   const Party = IDL.Record({
     'id' : PartyId,
     'pan' : IDL.Opt(IDL.Text),
@@ -132,7 +142,7 @@ export const idlFactory = ({ IDL }) => {
     'createdAt' : Time,
     'contactPerson' : IDL.Text,
     'nextVisitDate' : IDL.Opt(Time),
-    'email' : IDL.Text,
+    'email' : Email,
     'address' : IDL.Text,
     'phone' : IDL.Text,
     'dueAmount' : IDL.Float64,
@@ -155,7 +165,6 @@ export const idlFactory = ({ IDL }) => {
   });
   
   return IDL.Service({
-    'checkEmailUniqueness' : IDL.Func([IDL.Text], [IDL.Bool], ['query']),
     'createPartiesFromExcel' : IDL.Func([IDL.Vec(Party)], [], []),
     'createParty' : IDL.Func(
         [
@@ -185,13 +194,14 @@ export const idlFactory = ({ IDL }) => {
         [VisitId],
         [],
       ),
-    'downloadExcelTemplate' : IDL.Func([], [IDL.Vec(IDL.Nat8)], ['query']),
+    'findAndDeleteDuplicateParties' : IDL.Func([], [], []),
     'getAllParties' : IDL.Func([], [IDL.Vec(Party)], ['query']),
     'getDashboardKPIs' : IDL.Func(
         [],
         [
           IDL.Record({
             'activeParties' : IDL.Nat,
+            'todaysTotalVisits' : IDL.Nat,
             'totalDueAmount' : IDL.Float64,
             'recentlyAddedParties' : IDL.Nat,
           }),
@@ -199,26 +209,34 @@ export const idlFactory = ({ IDL }) => {
         ['query'],
       ),
     'getParty' : IDL.Func([PartyId], [Party], ['query']),
+    'getPartyLocations' : IDL.Func(
+        [],
+        [IDL.Vec(IDL.Tuple(PartyId, Location))],
+        ['query'],
+      ),
+    'getTodaysVisits' : IDL.Func([], [IDL.Vec(Visit)], ['query']),
+    'getTotalActiveParties' : IDL.Func([], [IDL.Nat], ['query']),
     'getUpcomingVisits' : IDL.Func(
         [],
         [IDL.Vec(IDL.Tuple(Party, IDL.Bool))],
         ['query'],
       ),
-    'getVisitsByParty' : IDL.Func([PartyId], [IDL.Vec(Visit)], ['query']),
+    'getVisitsByDate' : IDL.Func([Time, Time], [IDL.Vec(Visit)], ['query']),
+    'pruneZeroDueParties' : IDL.Func([], [], []),
     'softDeleteParty' : IDL.Func([PartyId], [], []),
     'updateParty' : IDL.Func(
         [
           PartyId,
           IDL.Text,
           IDL.Text,
-          IDL.Text,
+          Email,
           IDL.Text,
           IDL.Text,
           IDL.Float64,
           PartyStatus,
           IDL.Opt(IDL.Text),
         ],
-        [],
+        [PartyId],
         [],
       ),
   });

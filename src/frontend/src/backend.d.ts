@@ -22,7 +22,7 @@ export interface Party {
     createdAt: Time;
     contactPerson: string;
     nextVisitDate?: Time;
-    email: string;
+    email: Email;
     address: string;
     phone: string;
     dueAmount: number;
@@ -39,25 +39,30 @@ export interface Visit {
     location?: Location;
     partyId: PartyId;
 }
+export type Email = string;
 export enum PartyStatus {
     Inactive = "Inactive",
     Active = "Active"
 }
 export interface backendInterface {
-    checkEmailUniqueness(email: string): Promise<boolean>;
     createPartiesFromExcel(partyData: Array<Party>): Promise<void>;
     createParty(name: string, contactPerson: string, email: string, phone: string, address: string, dueAmount: number, status: PartyStatus, pan: string | null): Promise<PartyId>;
     createVisit(partyId: PartyId, visitDate: Time, paymentAmount: number, visitType: string, location: Location | null, locationTimestamp: Time | null, notes: string, nextVisitDate: Time | null): Promise<VisitId>;
-    downloadExcelTemplate(): Promise<Uint8Array>;
+    findAndDeleteDuplicateParties(): Promise<void>;
     getAllParties(): Promise<Array<Party>>;
     getDashboardKPIs(): Promise<{
         activeParties: bigint;
+        todaysTotalVisits: bigint;
         totalDueAmount: number;
         recentlyAddedParties: bigint;
     }>;
     getParty(partyId: PartyId): Promise<Party>;
+    getPartyLocations(): Promise<Array<[PartyId, Location]>>;
+    getTodaysVisits(): Promise<Array<Visit>>;
+    getTotalActiveParties(): Promise<bigint>;
     getUpcomingVisits(): Promise<Array<[Party, boolean]>>;
-    getVisitsByParty(partyId: PartyId): Promise<Array<Visit>>;
+    getVisitsByDate(start: Time, end: Time): Promise<Array<Visit>>;
+    pruneZeroDueParties(): Promise<void>;
     softDeleteParty(partyId: PartyId): Promise<void>;
-    updateParty(partyId: PartyId, name: string, contactPerson: string, email: string, phone: string, address: string, dueAmount: number, status: PartyStatus, pan: string | null): Promise<void>;
+    updateParty(id: PartyId, name: string, contactPerson: string, email: Email, phone: string, address: string, dueAmount: number, status: PartyStatus, pan: string | null): Promise<PartyId>;
 }

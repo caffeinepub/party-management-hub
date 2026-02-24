@@ -1,5 +1,4 @@
 import { useForm } from 'react-hook-form';
-import { useUpdateParty } from '../../hooks/useQueries';
 import {
   Sheet,
   SheetContent,
@@ -18,14 +17,16 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
 import { PartyStatus, type Party } from '../../backend';
 import { useEffect } from 'react';
+import { useUpdateParty } from '../../hooks/useQueries';
+import { Loader2 } from 'lucide-react';
 
 interface EditPartyDrawerProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   party: Party;
+  onSuccess?: () => void;
 }
 
 interface FormData {
@@ -39,10 +40,10 @@ interface FormData {
   pan: string;
 }
 
-export default function EditPartyDrawer({ open, onOpenChange, party }: EditPartyDrawerProps) {
+export default function EditPartyDrawer({ open, onOpenChange, party, onSuccess }: EditPartyDrawerProps) {
   const { register, handleSubmit, reset, setValue, watch, formState: { errors } } = useForm<FormData>();
-  const updateMutation = useUpdateParty();
   const status = watch('status');
+  const updateParty = useUpdateParty();
 
   useEffect(() => {
     if (party) {
@@ -61,8 +62,8 @@ export default function EditPartyDrawer({ open, onOpenChange, party }: EditParty
 
   const onSubmit = async (data: FormData) => {
     try {
-      await updateMutation.mutateAsync({
-        partyId: party.id,
+      await updateParty.mutateAsync({
+        id: party.id,
         name: data.name,
         contactPerson: data.contactPerson,
         email: data.email,
@@ -70,18 +71,24 @@ export default function EditPartyDrawer({ open, onOpenChange, party }: EditParty
         address: data.address,
         dueAmount: parseFloat(data.dueAmount) || 0,
         status: data.status,
-        pan: data.pan.trim() || undefined,
+        pan: data.pan || undefined,
       });
+      
       toast.success('Party updated successfully');
       onOpenChange(false);
+      
+      if (onSuccess) {
+        onSuccess();
+      }
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Failed to update party');
+      console.error('Failed to update party:', error);
+      toast.error('Failed to update party. Please try again.');
     }
   };
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent className="overflow-y-auto">
+      <SheetContent className="overflow-y-auto w-full sm:max-w-lg">
         <SheetHeader>
           <SheetTitle>Edit Party</SheetTitle>
           <SheetDescription>
@@ -96,6 +103,7 @@ export default function EditPartyDrawer({ open, onOpenChange, party }: EditParty
               id="name"
               {...register('name', { required: 'Name is required' })}
               placeholder="ABC Corporation"
+              className="min-h-[44px]"
             />
             {errors.name && (
               <p className="text-sm text-destructive">{errors.name.message}</p>
@@ -108,6 +116,7 @@ export default function EditPartyDrawer({ open, onOpenChange, party }: EditParty
               id="contactPerson"
               {...register('contactPerson', { required: 'Contact person is required' })}
               placeholder="John Doe"
+              className="min-h-[44px]"
             />
             {errors.contactPerson && (
               <p className="text-sm text-destructive">{errors.contactPerson.message}</p>
@@ -127,6 +136,7 @@ export default function EditPartyDrawer({ open, onOpenChange, party }: EditParty
                 },
               })}
               placeholder="john@example.com"
+              className="min-h-[44px]"
             />
             {errors.email && (
               <p className="text-sm text-destructive">{errors.email.message}</p>
@@ -139,7 +149,8 @@ export default function EditPartyDrawer({ open, onOpenChange, party }: EditParty
               id="phone"
               type="tel"
               {...register('phone', { required: 'Phone is required' })}
-              placeholder="+1 (555) 123-4567"
+              placeholder="+91 98765 43210"
+              className="min-h-[44px]"
             />
             {errors.phone && (
               <p className="text-sm text-destructive">{errors.phone.message}</p>
@@ -152,6 +163,7 @@ export default function EditPartyDrawer({ open, onOpenChange, party }: EditParty
               id="address"
               {...register('address')}
               placeholder="123 Main St, City, State 12345"
+              className="min-h-[44px]"
             />
           </div>
 
@@ -161,6 +173,7 @@ export default function EditPartyDrawer({ open, onOpenChange, party }: EditParty
               id="pan"
               {...register('pan')}
               placeholder="ABCDE1234F"
+              className="min-h-[44px]"
             />
           </div>
 
@@ -172,6 +185,7 @@ export default function EditPartyDrawer({ open, onOpenChange, party }: EditParty
               step="0.01"
               {...register('dueAmount')}
               placeholder="0.00"
+              className="min-h-[44px]"
             />
           </div>
 
@@ -181,7 +195,7 @@ export default function EditPartyDrawer({ open, onOpenChange, party }: EditParty
               value={status}
               onValueChange={(value) => setValue('status', value as PartyStatus)}
             >
-              <SelectTrigger id="status">
+              <SelectTrigger id="status" className="min-h-[44px]">
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
@@ -196,15 +210,24 @@ export default function EditPartyDrawer({ open, onOpenChange, party }: EditParty
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
-              className="flex-1"
+              className="flex-1 min-h-[44px]"
+              disabled={updateParty.isPending}
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={updateMutation.isPending} className="flex-1">
-              {updateMutation.isPending && (
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+            <Button 
+              type="submit" 
+              className="flex-1 min-h-[44px]"
+              disabled={updateParty.isPending}
+            >
+              {updateParty.isPending ? (
+                <>
+                  <Loader2 className="h-4 w-4 mr-2 animate-spin" />
+                  Saving...
+                </>
+              ) : (
+                'Save Changes'
               )}
-              Save Changes
             </Button>
           </div>
         </form>
