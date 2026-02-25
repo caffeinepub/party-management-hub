@@ -1,0 +1,59 @@
+{
+  "kind": "build_request",
+  "title": "Fix Visit History tab not displaying data on Party Profile",
+  "projectName": "Party Management Hub",
+  "priority": "high",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Fix the Visit History tab on the Party Profile page so that existing visit records for a party are correctly fetched and displayed. The tab currently shows 'No visits recorded' even when visits exist for the party. Investigate and resolve the data-fetching logic in PartyTabs.tsx — specifically the date-range query and party ID filtering — to ensure visits are retrieved and rendered properly.",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "cannot show data in history"
+        ]
+      },
+      "acceptanceCriteria": [
+        "When a party has recorded visits, the History tab displays those visits instead of 'No visits recorded'.",
+        "Each visit entry shows the relevant details (date, visit type, payment, notes) as intended.",
+        "The date range used to fetch visits is broad enough to include past visits (e.g., defaults to a wide historical range rather than only today).",
+        "The party ID filter correctly matches visits belonging to the selected party.",
+        "If a party truly has no visits, the empty state message is still shown correctly."
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "Verify and fix the backend query used to retrieve visits by date range and party ID. Ensure the `getVisitsByDateRange` (or equivalent) backend function returns all visits for a party within the queried range, and that the response is not inadvertently empty due to incorrect date parameters or index mismatches.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-1"
+        ],
+        "quotes": [
+          "cannot show data in history"
+        ]
+      },
+      "acceptanceCriteria": [
+        "The backend query for visits by date range returns correct results when called with a valid party ID and a date range that spans existing visit records.",
+        "The backend does not silently return an empty array when visits exist within the queried date range.",
+        "Indexes used for visit lookups by party ID are consistent with stored data."
+      ]
+    }
+  ],
+  "constraints": [
+    "Do not change the overall Party Profile page layout or tab structure beyond what is needed to fix the data display bug.",
+    "Do not alter immutable frontend paths (hooks/useActor.ts, hooks/useInternetIdentity.ts, main.tsx, components/ui)."
+  ],
+  "nonGoals": [
+    "Adding new visit fields or changing the visit data model.",
+    "Redesigning the History tab UI.",
+    "Fixing the Leaflet map loading issue (separate known issue)."
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

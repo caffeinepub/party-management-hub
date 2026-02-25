@@ -1,0 +1,51 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-25T08:44:48.673Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 2,
+    "implemented": 1,
+    "items": [
+      {
+        "id": "REQ-1",
+        "summary": "Fix the Visit History tab on the Party Profile page so that existing visit records for a party are correctly fetched and displayed. The tab currently shows 'No visits recorded' even when visits exist for the party. Investigate and resolve the data-fetching logic in PartyTabs.tsx — specifically the date-range query and party ID filtering — to ensure visits are retrieved and rendered properly.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/components/party/PartyTabs.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/components/party/PartyTabs.tsx"
+        ]
+      },
+      {
+        "id": "REQ-2",
+        "summary": "Verify and fix the backend query used to retrieve visits by date range and party ID. Ensure the `getVisitsByDateRange` (or equivalent) backend function returns all visits for a party within the queried range, and that the response is not inadvertently empty due to incorrect date parameters or index mismatches.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/components/party/PartyTabs.tsx",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/hooks/useQueries.ts",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

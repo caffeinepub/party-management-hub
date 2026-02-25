@@ -1,0 +1,23 @@
+{
+  "kind": "feature_evidence_report",
+  "features": [
+    {
+      "featureId": "feature-fix-the-visit-history-tab-on-the-party-profile-page-so-that-existing-visit-records-for-a-party-are-correctly-fetched-and-displayed-the-tab-currently-shows-no-visits-recorded-even-when-visits-exist-for-the-party-investigate-and-resolve-the-data-fetching-logic-in-partytabs-tsx-specifically-the-date-range-query-and-party-id-filtering-to-ensure-visits-are-retrieved-and-rendered-properly",
+      "featureTitle": "Fix the Visit History tab on the Party Profile page so that existing visit records for a party are correctly fetched and displayed. The tab currently shows 'No visits recorded' even when visits exist for the party. Investigate and resolve the data-fetching logic in PartyTabs.tsx — specifically the date-range query and party ID filtering — to ensure visits are retrieved and rendered properly.",
+      "files": [
+        "frontend/src/components/party/PartyTabs.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-1"
+      ],
+      "confidence": "high"
+    }
+  ]
+}

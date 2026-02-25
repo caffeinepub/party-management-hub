@@ -1,0 +1,35 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-25T08:44:48.670Z",
+  "summary": "The diff addresses both REQ-1 (frontend fix) and REQ-2 (backend fix) with reasonable coverage. REQ-1 is well-addressed: PartyTabs.tsx now uses a dedicated useGetVisitsByParty hook, and useQueries.ts adds useGetVisitsByParty calling getVisitsByPartyAndDateRange with an epoch-to-now range. REQ-2 evidence is less clear — a migration module and backend/main.mo changes are present, but the diff is truncated so it is hard to confirm the backend query fix details.",
+  "missing_requirements": [
+    {
+      "id": "REQ-2",
+      "requirement": "Verify and fix the backend query used to retrieve visits by date range and party ID, ensuring indexes are consistent and no silent empty arrays are returned.",
+      "reason": "The backend/main.mo diff is truncated and does not show the implementation of getVisitsByPartyAndDateRange or any explicit fix to prevent silent empty returns or index mismatches. The migration.mo file is a no-op migration. It is unclear whether the actual backend query logic was corrected.",
+      "evidence": [
+        "backend/main.mo",
+        "backend/migration.mo"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "A migration module (migration.mo) was added that performs a no-op migration returning old state unchanged.",
+      "reason": "The build request does not mention adding a migration module or migration infrastructure. While potentially harmless, it was not requested.",
+      "evidence": [
+        "backend/migration.mo"
+      ]
+    }
+  ],
+  "confidence": 0.72,
+  "changed_files": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/components/party/PartyTabs.tsx",
+    "frontend/src/hooks/useQueries.ts",
+    "project_state.json"
+  ]
+}

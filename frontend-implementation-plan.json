@@ -1,0 +1,25 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Fix Visit History tab not displaying data on Party Profile",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Fix the Visit History tab data fetching logic to correctly retrieve and display existing visit records for a party",
+      "acceptanceCriteria": [
+        "When a party has recorded visits, the History tab displays those visits instead of 'No visits recorded'.",
+        "Each visit entry shows the relevant details (date, visit type, payment, notes) as intended.",
+        "The date range used to fetch visits is broad enough to include past visits (e.g., defaults to a wide historical range rather than only today).",
+        "The party ID filter correctly matches visits belonging to the selected party.",
+        "If a party truly has no visits, the empty state message is still shown correctly."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/party/PartyTabs.tsx",
+          "operation": "modify",
+          "description": "Fix the date range query in the Visit History tab to use a historical start date (e.g., 365 days ago or epoch) instead of today's date, ensuring past visits are included in the query. Verify that the partyId filter correctly matches visits to the current party using the backend's getVisitsByPartyAndDateRange method. Ensure the visits array is properly filtered and rendered, and that the empty state only shows when no visits exist for the party."
+        }
+      ]
+    }
+  ]
+}

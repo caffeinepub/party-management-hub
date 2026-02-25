@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "New project",
+  "architectural_notes": [],
+  "known_issues": [
+    "History section is not displaying data correctly"
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-fix-the-visit-history-tab-on-the-party-profile-page-so-that-existing-visit-records-for-a-party-are-correctly-fetched-and-displayed-the-tab-currently-shows-no-visits-recorded-even-when-visits-exist-for-the-party-investigate-and-resolve-the-data-fetching-logic-in-partytabs-tsx-specifically-the-date-range-query-and-party-id-filtering-to-ensure-visits-are-retrieved-and-rendered-properly",
+      "title": "Fix the Visit History tab on the Party Profile page so that existing visit records for a party are correctly fetched and displayed. The tab currently shows 'No visits recorded' even when visits exist for the party. Investigate and resolve the data-fetching logic in PartyTabs.tsx — specifically the date-range query and party ID filtering — to ensure visits are retrieved and rendered properly.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-2",
+      "summary": "Verify and fix the backend query used to retrieve visits by date range and party ID. Ensure the `getVisitsByDateRange` (or equivalent) backend function returns all visits for a party within the queried range, and that the response is not inadvertently empty due to incorrect date parameters or index mismatches.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    }
+  ],
+  "projectName": "Party Management Hub",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}
