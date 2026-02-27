@@ -194,7 +194,7 @@ export function useGetVisitsByDateRange(start?: Time, end?: Time) {
     queryKey: ['visits', 'dateRange', start?.toString(), end?.toString()],
     queryFn: async () => {
       if (!actor || !start || !end) return [];
-      return actor.getVisitsByDate(start, end);
+      return actor.getVisitsByDateRange(start, end);
     },
     enabled: !!actor && !isFetching && !!start && !!end,
     staleTime: 2 * 60 * 1000, // 2 minutes

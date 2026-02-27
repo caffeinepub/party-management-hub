@@ -4,25 +4,33 @@
   "summary": "New project",
   "architectural_notes": [],
   "known_issues": [
-    "History section is not displaying data correctly"
+    "Map view does not show day-wise data when clicked"
   ],
   "isFixRequest": true,
   "existing_features": [
     {
-      "id": "feature-fix-the-visit-history-tab-on-the-party-profile-page-so-that-existing-visit-records-for-a-party-are-correctly-fetched-and-displayed-the-tab-currently-shows-no-visits-recorded-even-when-visits-exist-for-the-party-investigate-and-resolve-the-data-fetching-logic-in-partytabs-tsx-specifically-the-date-range-query-and-party-id-filtering-to-ensure-visits-are-retrieved-and-rendered-properly",
-      "title": "Fix the Visit History tab on the Party Profile page so that existing visit records for a party are correctly fetched and displayed. The tab currently shows 'No visits recorded' even when visits exist for the party. Investigate and resolve the data-fetching logic in PartyTabs.tsx — specifically the date-range query and party ID filtering — to ensure visits are retrieved and rendered properly.",
+      "id": "feature-fix-the-mapview-page-so-that-when-a-user-selects-a-specific-date-single-day-using-the-date-filter-controls-the-map-correctly-fetches-and-displays-only-the-visits-that-occurred-on-that-selected-day-the-date-range-query-passed-to-the-backend-must-use-the-start-of-the-selected-day-00-00-00-as-the-from-timestamp-and-the-end-of-the-selected-day-23-59-59-as-the-to-timestamp-ensuring-all-visits-for-that-day-are-included",
+      "title": "Fix the MapView page so that when a user selects a specific date (single day) using the date filter controls, the map correctly fetches and displays only the visits that occurred on that selected day. The date range query passed to the backend must use the start of the selected day (00:00:00) as the 'from' timestamp and the end of the selected day (23:59:59) as the 'to' timestamp, ensuring all visits for that day are included.",
       "reqIds": [
         "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-fix-the-mapfilters-component-so-that-the-today-quick-filter-button-correctly-sets-the-date-range-to-the-full-current-day-start-00-00-00-to-end-23-59-59-and-triggers-a-map-data-refresh-ensuring-today-s-visits-are-shown-immediately-when-the-button-is-clicked",
+      "title": "Fix the MapFilters component so that the 'Today' quick-filter button correctly sets the date range to the full current day (start 00:00:00 to end 23:59:59) and triggers a map data refresh, ensuring today's visits are shown immediately when the button is clicked.",
+      "reqIds": [
+        "REQ-2"
       ],
       "version": 1
     }
   ],
   "new_feature_requests": [
     {
-      "id": "AR-2",
-      "summary": "Verify and fix the backend query used to retrieve visits by date range and party ID. Ensure the `getVisitsByDateRange` (or equivalent) backend function returns all visits for a party within the queried range, and that the response is not inadvertently empty due to incorrect date parameters or index mismatches.",
+      "id": "AR-3",
+      "summary": "Ensure the backend `getVisitsByDateRange` query correctly handles day-boundary timestamps so that visits recorded at any point during a selected day (from midnight to 23:59:59) are included in the result. Verify that the timestamp comparison logic in the Motoko actor uses inclusive bounds for both the start and end of the range.",
       "reqIds": [
-        "REQ-2"
+        "REQ-3"
       ],
       "status": "pending"
     }

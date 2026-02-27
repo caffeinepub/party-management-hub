@@ -65,7 +65,7 @@ export interface backendInterface {
     getTodaysVisits(): Promise<Array<Visit>>;
     getTotalActiveParties(): Promise<bigint>;
     getUpcomingVisits(): Promise<Array<[Party, boolean]>>;
-    getVisitsByDate(start: Time, end: Time): Promise<Array<Visit>>;
+    getVisitsByDateRange(startInclusive: Time, endInclusive: Time): Promise<Array<Visit>>;
     getVisitsByPartyAndDateRange(partyId: PartyId, start: Time, end: Time): Promise<Array<Visit>>;
     pruneZeroDueParties(): Promise<void>;
     softDeleteParty(partyId: PartyId): Promise<void>;

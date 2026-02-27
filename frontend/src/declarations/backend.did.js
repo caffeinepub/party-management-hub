@@ -108,7 +108,7 @@ export const idlService = IDL.Service({
       [IDL.Vec(IDL.Tuple(Party, IDL.Bool))],
       ['query'],
     ),
-  'getVisitsByDate' : IDL.Func([Time, Time], [IDL.Vec(Visit)], ['query']),
+  'getVisitsByDateRange' : IDL.Func([Time, Time], [IDL.Vec(Visit)], ['query']),
   'getVisitsByPartyAndDateRange' : IDL.Func(
       [PartyId, Time, Time],
       [IDL.Vec(Visit)],
@@ -236,7 +236,11 @@ export const idlFactory = ({ IDL }) => {
         [IDL.Vec(IDL.Tuple(Party, IDL.Bool))],
         ['query'],
       ),
-    'getVisitsByDate' : IDL.Func([Time, Time], [IDL.Vec(Visit)], ['query']),
+    'getVisitsByDateRange' : IDL.Func(
+        [Time, Time],
+        [IDL.Vec(Visit)],
+        ['query'],
+      ),
     'getVisitsByPartyAndDateRange' : IDL.Func(
         [PartyId, Time, Time],
         [IDL.Vec(Visit)],

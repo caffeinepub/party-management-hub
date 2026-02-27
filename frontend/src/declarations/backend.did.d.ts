@@ -90,7 +90,7 @@ export interface _SERVICE {
   'getTodaysVisits' : ActorMethod<[], Array<Visit>>,
   'getTotalActiveParties' : ActorMethod<[], bigint>,
   'getUpcomingVisits' : ActorMethod<[], Array<[Party, boolean]>>,
-  'getVisitsByDate' : ActorMethod<[Time, Time], Array<Visit>>,
+  'getVisitsByDateRange' : ActorMethod<[Time, Time], Array<Visit>>,
   'getVisitsByPartyAndDateRange' : ActorMethod<
     [PartyId, Time, Time],
     Array<Visit>

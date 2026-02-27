@@ -39,14 +39,18 @@ export default function MapView() {
         queryEnd: BigInt(end.getTime()) * 1_000_000n,
       };
     }
-    if (dateRange?.from && dateRange?.to) {
+    if (dateRange?.from) {
+      // Use 'from' date as start-of-day
       const start = new Date(dateRange.from);
       start.setHours(0, 0, 0, 0);
-      const end = new Date(dateRange.to);
-      end.setHours(23, 59, 59, 999);
+
+      // If 'to' is set and different from 'from', use it; otherwise use same day as end-of-day
+      const endDate = dateRange.to ? new Date(dateRange.to) : new Date(dateRange.from);
+      endDate.setHours(23, 59, 59, 999);
+
       return {
         queryStart: BigInt(start.getTime()) * 1_000_000n,
-        queryEnd: BigInt(end.getTime()) * 1_000_000n,
+        queryEnd: BigInt(endDate.getTime()) * 1_000_000n,
       };
     }
     // Default: last 30 days

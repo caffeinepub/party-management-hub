@@ -8,8 +8,6 @@ import Runtime "mo:core/Runtime";
 import Iter "mo:core/Iter";
 import Order "mo:core/Order";
 
-import Migration "migration";
-(with migration = Migration.run)
 actor {
   type PartyId = Nat;
   type VisitId = Nat;
@@ -355,14 +353,10 @@ actor {
     kpis;
   };
 
-  public query ({ caller }) func getVisitsByDate(start : Time.Time, end : Time.Time) : async [Visit] {
-    let allVisits = visitsData.visits.values().toArray();
-
-    let filteredVisits = allVisits.filter(
-      func(v) { v.visitDate >= start and v.visitDate <= end }
+  public query ({ caller }) func getVisitsByDateRange(startInclusive : Time.Time, endInclusive : Time.Time) : async [Visit] {
+    visitsData.visits.values().toArray().filter(
+      func(v) { v.visitDate >= startInclusive and v.visitDate <= endInclusive }
     );
-
-    filteredVisits;
   };
 
   public query ({ caller }) func getTodaysVisits() : async [Visit] {
@@ -378,44 +372,19 @@ actor {
   };
 
   public query ({ caller }) func getPartyLocations() : async [(PartyId, Location)] {
-    let allVisits = visitsData.visits.values().toArray();
-    let filteredVisits = allVisits.filter(
+    let filteredVisits = visitsData.visits.values().toArray().filter(
       func(v) { v.location != null }
     );
 
-    let partyLocations = filteredVisits.map(
+    filteredVisits.map(
       func(v) {
         (v.partyId, switch (v.location) { case (?loc) { loc }; case (null) { { latitude = 0.0; longitude = 0.0 } } });
       }
     );
-
-    partyLocations;
   };
 
   public shared ({ caller }) func findAndDeleteDuplicateParties() : async () {
-    let allParties = partiesData.parties.values().toArray();
-    let sortedParties = sortPartiesByCreatedAt(allParties);
-
-    let uniqueNames = Map.empty<Text, PartyId>();
-    let distinctParties = Map.empty<PartyId, Party>();
-
-    for (party in sortedParties.values()) {
-      if (not uniqueNames.containsKey(party.name)) {
-        uniqueNames.add(party.name, party.id);
-        distinctParties.add(party.id, party);
-      } else {
-        await softDeleteParty(party.id);
-      };
-    };
-
-    partiesData := {
-      parties = distinctParties;
-      nextPartyId = partiesData.nextPartyId;
-    };
-  };
-
-  func sortPartiesByCreatedAt(parties : [Party]) : [Party] {
-    parties.sort(
+    let sortedParties = partiesData.parties.values().toArray().sort(
       func(p1, p2) {
         if (p1.createdAt < p2.createdAt) {
           return #less;
@@ -426,6 +395,20 @@ actor {
         #equal;
       }
     );
+    let uniqueNames = Map.empty<Text, PartyId>();
+    let distinctParties = Map.empty<PartyId, Party>();
+    for (party in sortedParties.values()) {
+      if (not uniqueNames.containsKey(party.name)) {
+        uniqueNames.add(party.name, party.id);
+        distinctParties.add(party.id, party);
+      } else {
+        await softDeleteParty(party.id);
+      };
+    };
+    partiesData := {
+      parties = distinctParties;
+      nextPartyId = partiesData.nextPartyId;
+    };
   };
 
   public shared ({ caller }) func softDeleteParty(partyId : PartyId) : async () {
@@ -464,9 +447,7 @@ actor {
   };
 
   public shared ({ caller }) func pruneZeroDueParties() : async () {
-    let allParties = partiesData.parties.values().toArray();
-    let activeParties = allParties.filter(func(p) { not p.isDeleted });
-
+    let activeParties = partiesData.parties.values().toArray().filter(func(p) { not p.isDeleted });
     switch (activeParties.find(func(p) { p.dueAmount == 0.0 })) {
       case (null) {};
       case (?_) {
@@ -489,12 +470,9 @@ actor {
     parties : [Party];
     visits : [Visit];
   } {
-    let allParties = partiesData.parties.values().toArray();
-    let allVisits = visitsData.visits.values().toArray();
-
     {
-      parties = allParties;
-      visits = allVisits;
+      parties = partiesData.parties.values().toArray();
+      visits = visitsData.visits.values().toArray();
     };
   };
 

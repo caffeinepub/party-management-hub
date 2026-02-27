@@ -1,23 +1,39 @@
 {
   "kind": "implementation_plan",
   "version": "1.0",
-  "title": "Fix Visit History tab not displaying data on Party Profile",
+  "title": "Fix map view to show day-wise visit data on date selection",
   "requirements": [
     {
       "id": "REQ-1",
-      "summary": "Fix the Visit History tab data fetching logic to correctly retrieve and display existing visit records for a party",
+      "summary": "Fix MapView page to correctly fetch and display visits for a single selected day using full day boundaries (00:00:00 to 23:59:59)",
       "acceptanceCriteria": [
-        "When a party has recorded visits, the History tab displays those visits instead of 'No visits recorded'.",
-        "Each visit entry shows the relevant details (date, visit type, payment, notes) as intended.",
-        "The date range used to fetch visits is broad enough to include past visits (e.g., defaults to a wide historical range rather than only today).",
-        "The party ID filter correctly matches visits belonging to the selected party.",
-        "If a party truly has no visits, the empty state message is still shown correctly."
+        "Clicking a single date on the map's date filter loads and displays all visits recorded on that day.",
+        "The date range sent to the backend covers the full day from 00:00:00 to 23:59:59 of the selected date.",
+        "Markers for the selected day's visits appear on the map after date selection.",
+        "Map statistics panel reflects the correct visit count and totals for the selected day.",
+        "Clearing the date filter restores the default view (e.g., today's visits or full range)."
       ],
       "file_operations": [
         {
-          "path": "frontend/src/components/party/PartyTabs.tsx",
+          "path": "frontend/src/pages/MapView.tsx",
           "operation": "modify",
-          "description": "Fix the date range query in the Visit History tab to use a historical start date (e.g., 365 days ago or epoch) instead of today's date, ensuring past visits are included in the query. Verify that the partyId filter correctly matches visits to the current party using the backend's getVisitsByPartyAndDateRange method. Ensure the visits array is properly filtered and rendered, and that the empty state only shows when no visits exist for the party."
+          "description": "Fix the date range calculation logic when a user selects a single date via the DateRangePicker. When dateRange.from and dateRange.to are the same day, normalize the timestamps so 'from' uses setHours(0,0,0,0) for start-of-day and 'to' uses setHours(23,59,59,999) for end-of-day before passing to getVisitsByDateRange. This ensures all visits throughout the selected day are included in the query results and displayed on the map with correct markers and statistics."
+        }
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "summary": "Fix MapFilters component 'Today' button to set full current day range (00:00:00 to 23:59:59) and refresh map data",
+      "acceptanceCriteria": [
+        "Clicking 'Today' button on the map filters the visits to only those from today.",
+        "Map markers update to reflect today's visits after clicking 'Today'.",
+        "Map statistics update to show today's totals after clicking 'Today'."
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/components/map/MapFilters.tsx",
+          "operation": "modify",
+          "description": "Fix the handleTodayClick function to create a proper full-day date range for today. Set the 'from' date to new Date() with setHours(0,0,0,0) for start-of-day, and set the 'to' date to new Date() with setHours(23,59,59,999) for end-of-day. Pass this normalized range to onDateChange to trigger the map data refresh with the correct day boundaries, ensuring all of today's visits are fetched and displayed."
         }
       ]
     }

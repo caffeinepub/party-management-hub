@@ -55,9 +55,17 @@ function MapFilters({
 
   const handleTodayClick = useCallback(() => {
     if (isTodayFilter) {
+      // Toggle off today filter
       onTodayFilterChange(false);
     } else {
+      // Set today filter: full day range from 00:00:00 to 23:59:59
+      const todayStart = new Date();
+      todayStart.setHours(0, 0, 0, 0);
+      const todayEnd = new Date();
+      todayEnd.setHours(23, 59, 59, 999);
+
       onTodayFilterChange(true);
+      // Clear any existing date range when switching to today
       onDateRangeChange(undefined);
     }
   }, [isTodayFilter, onTodayFilterChange, onDateRangeChange]);
@@ -86,6 +94,7 @@ function MapFilters({
             value={dateRange}
             onChange={(range) => {
               onDateRangeChange(range);
+              // When user picks any date, disable the today filter
               if (range?.from) {
                 onTodayFilterChange(false);
               }

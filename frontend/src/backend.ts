@@ -147,7 +147,7 @@ export interface backendInterface {
     getTodaysVisits(): Promise<Array<Visit>>;
     getTotalActiveParties(): Promise<bigint>;
     getUpcomingVisits(): Promise<Array<[Party, boolean]>>;
-    getVisitsByDate(start: Time, end: Time): Promise<Array<Visit>>;
+    getVisitsByDateRange(startInclusive: Time, endInclusive: Time): Promise<Array<Visit>>;
     getVisitsByPartyAndDateRange(partyId: PartyId, start: Time, end: Time): Promise<Array<Visit>>;
     pruneZeroDueParties(): Promise<void>;
     softDeleteParty(partyId: PartyId): Promise<void>;
@@ -332,17 +332,17 @@ export class Backend implements backendInterface {
             return from_candid_vec_n21(this._uploadFile, this._downloadFile, result);
         }
     }
-    async getVisitsByDate(arg0: Time, arg1: Time): Promise<Array<Visit>> {
+    async getVisitsByDateRange(arg0: Time, arg1: Time): Promise<Array<Visit>> {
         if (this.processError) {
             try {
-                const result = await this.actor.getVisitsByDate(arg0, arg1);
+                const result = await this.actor.getVisitsByDateRange(arg0, arg1);
                 return from_candid_vec_n17(this._uploadFile, this._downloadFile, result);
             } catch (e) {
                 this.processError(e);
                 throw new Error("unreachable");
             }
         } else {
-            const result = await this.actor.getVisitsByDate(arg0, arg1);
+            const result = await this.actor.getVisitsByDateRange(arg0, arg1);
             return from_candid_vec_n17(this._uploadFile, this._downloadFile, result);
         }
     }

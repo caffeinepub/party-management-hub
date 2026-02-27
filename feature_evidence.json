@@ -2,10 +2,10 @@
   "kind": "feature_evidence_report",
   "features": [
     {
-      "featureId": "feature-fix-the-visit-history-tab-on-the-party-profile-page-so-that-existing-visit-records-for-a-party-are-correctly-fetched-and-displayed-the-tab-currently-shows-no-visits-recorded-even-when-visits-exist-for-the-party-investigate-and-resolve-the-data-fetching-logic-in-partytabs-tsx-specifically-the-date-range-query-and-party-id-filtering-to-ensure-visits-are-retrieved-and-rendered-properly",
-      "featureTitle": "Fix the Visit History tab on the Party Profile page so that existing visit records for a party are correctly fetched and displayed. The tab currently shows 'No visits recorded' even when visits exist for the party. Investigate and resolve the data-fetching logic in PartyTabs.tsx — specifically the date-range query and party ID filtering — to ensure visits are retrieved and rendered properly.",
+      "featureId": "feature-fix-the-mapview-page-so-that-when-a-user-selects-a-specific-date-single-day-using-the-date-filter-controls-the-map-correctly-fetches-and-displays-only-the-visits-that-occurred-on-that-selected-day-the-date-range-query-passed-to-the-backend-must-use-the-start-of-the-selected-day-00-00-00-as-the-from-timestamp-and-the-end-of-the-selected-day-23-59-59-as-the-to-timestamp-ensuring-all-visits-for-that-day-are-included",
+      "featureTitle": "Fix the MapView page so that when a user selects a specific date (single day) using the date filter controls, the map correctly fetches and displays only the visits that occurred on that selected day. The date range query passed to the backend must use the start of the selected day (00:00:00) as the 'from' timestamp and the end of the selected day (23:59:59) as the 'to' timestamp, ensuring all visits for that day are included.",
       "files": [
-        "frontend/src/components/party/PartyTabs.tsx"
+        "frontend/src/pages/MapView.tsx"
       ],
       "components": [
         "core-infrastructure@1.0.2",
@@ -16,6 +16,24 @@
       ],
       "testIds": [
         "REQ-1"
+      ],
+      "confidence": "high"
+    },
+    {
+      "featureId": "feature-fix-the-mapfilters-component-so-that-the-today-quick-filter-button-correctly-sets-the-date-range-to-the-full-current-day-start-00-00-00-to-end-23-59-59-and-triggers-a-map-data-refresh-ensuring-today-s-visits-are-shown-immediately-when-the-button-is-clicked",
+      "featureTitle": "Fix the MapFilters component so that the 'Today' quick-filter button correctly sets the date range to the full current day (start 00:00:00 to end 23:59:59) and triggers a map data refresh, ensuring today's visits are shown immediately when the button is clicked.",
+      "files": [
+        "frontend/src/components/map/MapFilters.tsx"
+      ],
+      "components": [
+        "core-infrastructure@1.0.2",
+        "shadcn-ui@1.0.0",
+        "build-template-react@1.0.0",
+        "initial-app@1.0.0",
+        "github-export-icp-cli@1.0.0"
+      ],
+      "testIds": [
+        "REQ-2"
       ],
       "confidence": "high"
     }
